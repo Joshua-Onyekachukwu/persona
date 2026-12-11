@@ -1,0 +1,32 @@
+import CTA from '@/components/shared/cta/CTA';
+import Faq from '@/components/home/Faq';
+import Feature from '@/components/home/Feature';
+import Guardrails from '@/components/home/Guardrails';
+import Hero from '@/components/home/Hero';
+import Process from '@/components/home/Process';
+import { defaultMetadata } from '@/utils/generateMetaData';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  ...defaultMetadata,
+  title: 'Persona — Your professional identity, built in the background',
+};
+
+const page = () => {
+  return (
+    <main className="bg-background-2 dark:bg-background-5">
+      <Hero />
+      <Feature />
+      <Process />
+      <Guardrails />
+      <Faq />
+      <CTA
+        className="dark:bg-background-6 border-stroke-2 dark:border-stroke-6 border-t bg-white py-[50px] md:py-[70px] lg:py-[85px] xl:py-[100px]"
+        ctaHeading="Built in public. Follow the work."
+        description="Persona is in active development. The plan, the architecture and every decision are in the repository."
+      />
+    </main>
+  );
+};
+
+export default page;

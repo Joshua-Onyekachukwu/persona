@@ -1,0 +1,26 @@
+# Documentation
+
+Start here.
+
+| Document | Read it when |
+| --- | --- |
+| [product-plan.md](product-plan.md) | You need the user, the job and the scope |
+| [architecture.md](architecture.md) | You need module borders or data flow |
+| [database.md](database.md) | You touch schema, RLS or migrations |
+| [infrastructure.md](infrastructure.md) | You set up a service or a platform |
+| [design-system.md](design-system.md) | You build UI |
+| [roadmap.md](roadmap.md) | You plan the next phase |
+| [mvp-scope.md](mvp-scope.md) | You decide what ships |
+| [access-checklist.md](access-checklist.md) | You need a key or an approval |
+| [risks.md](risks.md) | You weigh a trade-off |
+| [readiness.md](readiness.md) | You want the current state |
+| [agent-behaviour.md](agent-behaviour.md) | You change the agent or a policy |
+| [runbook.md](runbook.md) | You run, deploy or debug the app |
+| [decisions.md](decisions.md) | You want to know why something is the way it is |
+
+## How to keep docs true
+
+- A doc describes what exists or what is planned. Say which one.
+- When a decision changes, add an entry to `decisions.md` in the same commit.
+- When a phase completes, update `readiness.md`.
+- When a key arrives, update `access-checklist.md` with the date.
