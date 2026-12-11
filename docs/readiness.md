@@ -6,7 +6,7 @@ Checked on 2026-12-11 against the repository and the accounts shared so far.
 
 | Question | Answer |
 | --- | --- |
-| Can the landing page build and deploy? | Yes. `npm run build` passes and produces `/`. |
+| Can the landing page build and deploy? | Yes. `npm run build` passes, and the site is live at https://persona-smm.vercel.app. |
 | Can auth start? | Yes. Supabase project and keys exist. Auth settings still need the site URL. |
 | Can the agent start? | Partly. Schema and UI are not written, and no model key exists yet. |
 | Can it publish? | No. No platform app is registered. Draft and handoff only. |
@@ -17,7 +17,7 @@ Checked on 2026-12-11 against the repository and the accounts shared so far.
 
 | Phase | Blocked by | Ready when |
 | --- | --- | --- |
-| P0 Foundation | Nothing | Done, apart from the Vercel link |
+| P0 Foundation | Nothing | Done |
 | P1 Design system | Nothing | Next task |
 | P2 Auth and brands | Auth redirect URLs | Site URL set in Supabase |
 | P3 Profile | P2 | — |
@@ -37,9 +37,14 @@ Checked on 2026-12-11 against the repository and the accounts shared so far.
 - Node 24.15.0, npm 11.12.1, git 2.56.0.
 - The Supabase project responds with the shared URL. No table exists in `public` yet.
 
+## Verified deploy
+
+- Vercel project `persona` is linked to the GitHub repo and builds on push.
+- The production URL returns 200, and the page hydrates in the browser (animations run, theme class is set).
+- Vercel Authentication was turned off so the site is public. The framework preset was set to Next.js, which fixed a 404 on the first builds.
+
 ## Not verified
 
-- No deploy to Vercel has run from this machine.
 - No Supabase migration has been applied.
 - No platform call has been made.
 - The landing page has not been checked on a real phone.

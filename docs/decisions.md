@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision that changes the build. Add the date, the choice and the reason.
 
+## 2026-12-11 — Public production site on Vercel
+
+The Vercel project `persona` builds from GitHub on push and serves https://persona-smm.vercel.app. The framework preset was set to Next.js and Vercel Authentication was turned off.
+
+Reason: the first deploys used the "Other" preset and returned 404. The site must be public for review.
+
 ## 2026-12-11 — Single app at the repo root
 
 The landing template moved from `analytics-reporting/` to the repo root and became the app. Unused pages and components were removed.

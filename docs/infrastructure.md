@@ -5,7 +5,7 @@
 | Service | Job | Plan | State |
 | --- | --- | --- | --- |
 | Supabase | Postgres, Auth, Storage | Free, then Pro at $25/mo | Project created |
-| Vercel | Hosting, previews | Hobby for review, Pro at $20/mo | Token saved, project not linked |
+| Vercel | Hosting, previews | Hobby for review, Pro at $20/mo | Live at https://persona-smm.vercel.app |
 | OpenRouter | Model calls | Pay as you go | Key pending |
 | Trigger.dev | Background jobs | Free tier, then $10/mo | Key pending |
 | Tavily | Web search for research | Free tier, then paid | Key pending |
@@ -80,11 +80,12 @@ Persona prepares a draft and a manual handoff. The UI shows the text, a copy but
 
 ## Deploy
 
-1. Link the repo to Vercel.
-2. Add the environment variables for Production and Preview.
-3. Deploy. The first deploy must pass `npm run build`.
-4. Set the production domain.
-5. Add the domain to Supabase Auth redirect URLs.
+The repo is linked to the Vercel project `persona`. A push to `main` builds and deploys.
+
+1. The framework preset is Next.js and Node is 24.x.
+2. Production variables are set in the Vercel dashboard: app URL, Supabase URL, publishable key, secret key and JWKS URL.
+3. Vercel Authentication is off, so the site is public.
+4. Still to do: add the domain to Supabase Auth redirect URLs when auth starts.
 
 ## Cost at v1
 

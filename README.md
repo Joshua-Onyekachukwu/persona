@@ -8,7 +8,7 @@ The product is in development. This repository holds the code, the plan and the 
 
 | Area | State |
 | --- | --- |
-| Landing site | Built. Copy and layout are for review. |
+| Landing site | Built and live at https://persona-smm.vercel.app. Copy is for review. |
 | Product plan and architecture | Written. See [`docs/`](docs/). |
 | Supabase project | Created. Schema not applied yet. |
 | Agent, auth, background jobs | Not started. |
