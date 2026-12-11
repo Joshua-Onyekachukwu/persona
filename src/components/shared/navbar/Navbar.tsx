@@ -59,6 +59,13 @@ const Navbar = () => {
                     GitHub
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/login"
+                    className="text-tagline-1 text-secondary/60 hover:text-secondary dark:text-accent/60 dark:hover:text-accent rounded-full border border-transparent px-4 py-2 font-normal transition-all duration-200">
+                    Sign in
+                  </Link>
+                </li>
               </ul>
             </nav>
             <div className="hidden items-center justify-center pr-1 xl:flex">

@@ -1,7 +1,4 @@
-import SmoothScrollProvider from '@/components/shared/SmoothScroll';
 import { ThemeProvider } from '@/components/shared/ThemeProvider';
-import Footer from '@/components/shared/footer/Footer';
-import Navbar from '@/components/shared/navbar/Navbar';
 import { AppContextProvider } from '@/context/AppContext';
 import { interTight } from '@/utils/font';
 import { generateMetadata } from '@/utils/generateMetaData';
@@ -23,11 +20,7 @@ export default function RootLayout({
       <body className={`${interTight.variable} antialiased`}>
         <AppContextProvider>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-            <SmoothScrollProvider>
-              <Navbar />
-              {children}
-              <Footer />
-            </SmoothScrollProvider>
+            {children}
           </ThemeProvider>
         </AppContextProvider>
       </body>
