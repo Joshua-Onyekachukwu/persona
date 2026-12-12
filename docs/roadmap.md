@@ -1,39 +1,57 @@
 # Roadmap
 
-Ten phases. Each one ends with something a person can try, and a check that proves it works.
+Phases from the current build to an autonomous brand manager. Each phase ends with something a person can try, and one check that proves it.
 
 | Phase | Name | Output | State |
 | --- | --- | --- | --- |
-| P0 | Foundation | Repo, app at root, landing page, docs, env, deploy | Done |
+| P0 | Foundation | Repo, app, landing, docs, deploy | Done |
 | P1 | Design system | Tokens, buttons, forms, cards, motion | Done |
-| P2 | Auth and brands | Email login, session, brand creation, RLS | Done |
+| P2 | Auth and brands | Email login, session, brand, RLS | Done |
 | P3 | Profile intake | Sources, claims, profile editor | Done |
-| P4 | Memory | Memory items, full-text search | Not started |
-| P5 | Strategy | Goals, audiences, positioning, autonomy policy | Done |
-| P6 | Planning | Weekly plan and task generation | Done |
-| P7 | Content | Drafts, versions, approval, handoff | Done for handoff |
-| P8 | Platforms | X and LinkedIn connections | Needs developer apps |
-| P9 | Background runs | Trigger.dev jobs, retries, reports | Needs key |
-| P10 | Hardening | Sentry, PostHog, rate limits, audit review | Needs keys |
+| P4 | Strategy | Goals, audiences, positioning, cadence | Done |
+| P5 | Planning and content | Weekly plan, draft, approval, handoff | Done |
+| P6 | Activity | Every run, decision and handoff in one list | Done |
+| P7 | Learning | Memory search, context builder, model drafts | Next |
+| P8 | Research | Tavily search, topic watch, people discovery | Next |
+| P9 | Accounts | X and LinkedIn OAuth, encrypted tokens, reconnect | Blocked on apps |
+| P10 | Durable runs | Trigger.dev queue, retries, budgets, pause | Blocked on key |
+| P11 | Autonomy engine | Permission model, automatic actions inside limits | Needs P9, P10 |
+| P12 | Chat control | One thread per brand, instruction becomes change | Next |
+| P13 | Reviews | Daily line, weekly review, mail, plan proposal | Needs P10 |
+| P14 | Launch hardening | Sentry, PostHog, settings, legal, backups, domain | Partly blocked |
 
-Detail for each remaining phase is in `implementation-plan.md`.
+The order changed with the new vision. Learning and research come before publishing, because a manager that cannot remember or research is not useful even with an API key.
 
-## Order rules
+## Why this order
 
-- P0 must be green before P2. A build you cannot deploy is not a foundation.
-- P2 must be complete before any table with user data is written.
-- P6 needs P3 and P5. A plan without a profile and a goal is a guess.
-- P8 starts only after the developer apps are approved. Until then, P7 ends at `handoff`.
-- P9 needs P7, because a job with nothing to run is noise.
+- **P7 before P8.** Model drafts need the context builder. Without memory, drafts repeat and drift.
+- **P8 before P11.** Discovery feeds the plan. Autonomy without discovery only posts.
+- **P9 before P11.** Autonomy needs a real publish path. A permission that ends in a copy button is a handoff, not autonomy.
+- **P10 before P13.** A report needs runs that happen while the person is away.
+- **P12 can run beside P7 and P8.** Chat is the control surface; it needs memory, not publishing.
 
-## After v1
+## Phase checks
 
-- Billing and plans.
-- Second user role (reviewer).
-- More platforms (Bluesky, Mastodon, personal site).
-- Memory quality: embeddings and reranking.
-- A public read-only profile page.
+| Phase | Passes when |
+| --- | --- |
+| P7 | A search for a saved phrase finds the row, and a draft uses a memory row and cites it |
+| P8 | A search returns three people with a source and a reason the person can open |
+| P9 | A test account connects, a post publishes, and a dead token shows the reconnect prompt |
+| P10 | A scheduled run finishes with no browser open and a failed run retries once, then stops |
+| P11 | One post goes out under `auto` with a limit breach stopped and recorded |
+| P12 | "Focus on AI engineering this month" changes the next plan and shows the change |
+| P13 | One mail arrives with the weekly review and the next plan |
+| P14 | A test error reaches Sentry, a funnel event reaches PostHog, and a restore works |
 
 ## Not planned
 
-Bulk engagement, auto-follow, auto-DM, scraping private data, or any automation a platform forbids.
+Bulk engagement, bought reach, scraping private data, auto direct messages, auto connection requests, or any action a platform forbids. A closed API becomes a prepared action, never a browser bot.
+
+## After v1
+
+- Billing and usage limits.
+- A second brand switch in the UI.
+- More platforms (Bluesky, Mastodon, a personal site).
+- Memory quality: embeddings, reranking.
+- A reviewer role for one person to check another.
+- A public profile page built from the accepted claims.

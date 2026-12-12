@@ -77,6 +77,10 @@ Small pill, `badge` plus a colour utility: `badge-green`, `badge-yellow`, `badge
 - Smooth scroll: Lenis, 1.1s, with `scroll-mt-28` on anchor targets.
 - `prefers-reduced-motion`: `RevealRuntime` does nothing and the CSS turns the transition off.
 
+## FAQ artwork
+
+The FAQ artwork sits in a portrait frame: `aspect-[3/4]`, 340px wide on desktop, 380px on small screens, inside a 1040px centred row with the questions. The image fills the frame with `object-cover` and a 20px inner radius. Same tokens and gradient as before; only the frame and the row changed.
+
 ## Platform marks
 
 X and LinkedIn logos are real vector files in `public/images/logos/`, drawn on their brand colours, and rendered with `next/image` (`unoptimized`). No letter placeholders.

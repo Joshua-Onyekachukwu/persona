@@ -6,9 +6,9 @@
 | --- | --- | --- | --- |
 | Supabase | Postgres, Auth, Storage | Free, then Pro at $25/mo | Migration 0001 applied, auth live |
 | Vercel | Hosting, previews | Hobby for review, Pro at $20/mo | Live at https://persona-smm.vercel.app |
-| OpenRouter | Model calls | Pay as you go | Key pending |
+| OpenRouter | Model calls | Pay as you go | Key set; account has no credits, free model in use |
 | Trigger.dev | Background jobs | Free tier, then $10/mo | Key pending |
-| Tavily | Web search for research | Free tier, then paid | Key pending |
+| Tavily | Web search for research | Free tier, then paid | Key set; live search verified |
 | Sentry | Error tracking | Free tier | Key pending |
 | PostHog | Product analytics | Free tier | Key pending |
 | Resend | Transactional email | Free tier | Key pending |
@@ -41,10 +41,10 @@ Names only. Values live in `.env.local` locally and in the Vercel dashboard for 
 | `SUPABASE_DB_PASSWORD` | server | Migrations only |
 | `NEXT_PUBLIC_APP_URL` | both | Canonical URL |
 | `CREDENTIAL_ENCRYPTION_KEY` | server | AES-256-GCM key, base64, 32 bytes |
-| `OPENROUTER_API_KEY` | server | Model calls |
-| `OPENROUTER_MODEL_FAST` | server | Cheap model for drafts |
-| `OPENROUTER_MODEL_REASONING` | server | Plan and evaluation |
-| `TAVILY_API_KEY` | server | Search |
+| `OPENROUTER_API_KEY` | server | Set in `.env.local` and Vercel |
+| `OPENROUTER_MODEL_FAST` | server | `nvidia/nemotron-3-ultra-550b-a55b:free` until credits exist |
+| `OPENROUTER_MODEL_REASONING` | server | Same free model until credits exist |
+| `TAVILY_API_KEY` | server | Set in `.env.local` and Vercel; CLI auth uses the same key |
 | `TRIGGER_SECRET_KEY` | server | Jobs |
 | `RESEND_API_KEY` | server | Email |
 | `SENTRY_DSN` | both | Errors |

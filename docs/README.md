@@ -17,6 +17,11 @@ Start here.
 | [risks.md](risks.md) | You weigh a trade-off |
 | [readiness.md](readiness.md) | You want the current state |
 | [agent-behaviour.md](agent-behaviour.md) | You change the agent or a policy |
+| [autonomy.md](autonomy.md) | You change a permission, a mode or a limit |
+| [memory.md](memory.md) | You touch what the agent remembers |
+| [integrations.md](integrations.md) | You touch a platform, a scope or a limit |
+| [reporting.md](reporting.md) | You build a report or a mail |
+| [testing.md](testing.md) | You need the check for a phase |
 | [runbook.md](runbook.md) | You run, deploy or debug the app |
 | [decisions.md](decisions.md) | You want to know why something is the way it is |
 

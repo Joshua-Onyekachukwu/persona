@@ -1,105 +1,129 @@
 # Task list for a fully working system
 
-What the product is meant to be, and every task between here and that. `Done` means it works and was tested. `Next` means the work is clear and nothing blocks it. `Blocked` means a key, an app or a decision is missing.
+Every task between here and an autonomous brand manager. `Done` means it works and was tested. `Next` means the work is clear. `Blocked` means a key, an app or a decision is missing. Order follows `roadmap.md`.
 
-## 1. Identity and memory
+## 1. Identity, brand and memory
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
 | 1.1 | Email signup, login, logout, session | Done | A person signs in and sees only their own data |
-| 1.2 | Brand create and switch, one identity per brand | Done | Two brands never share a row |
+| 1.2 | Brand create, one identity per brand | Done | Two brands never share a row |
 | 1.3 | Profile summary and voice notes | Done | The summary saves and reloads |
 | 1.4 | Sources with links | Done | A source keeps its URL and title |
 | 1.5 | Claims with a source, accept and reject | Done | An accepted claim needs a source |
-| 1.6 | Memory items with full-text search | Next | A search for a phrase returns the saved fact |
-| 1.7 | Agent context builder | Next | One call returns profile, claims, memory, goal and policy |
-| 1.8 | Password reset mail | Blocked (Resend) | A reset link arrives and works |
+| 1.6 | Memory rows with full-text search | Next | A search for a phrase returns the saved fact |
+| 1.7 | Context builder with five purposes | Next | Plan, draft, reply, report and chat each get their own context |
+| 1.8 | Memory UI with source and history | Next | A person can see, edit and remove a memory row |
+| 1.9 | Password reset mail | Blocked (Resend) | A reset link arrives and works |
 
-## 2. Strategy and planning
+## 2. Strategy and direction
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
 | 2.1 | Positioning, pillars, cadence | Done | Saved per brand |
 | 2.2 | Goals with a measure and a date | Done | An active goal drives the plan |
 | 2.3 | Audience segments with keywords | Done | The plan names the audience |
-| 2.4 | Weekly plan from saved rows | Done | Tasks with a reason, platform and date |
-| 2.5 | Approve or skip a task | Done | Status changes and stays |
-| 2.6 | Model-written briefs | Blocked (OpenRouter) | Briefs improve and still cite only saved facts |
-| 2.7 | Plan a second week and compare | Next | Last week's decisions shape the new plan |
-| 2.8 | Weekly report | Blocked (Resend) | One mail per week with the result |
+| 2.4 | Strategy versioning and change history | Next | A change keeps the old version |
+| 2.5 | Monthly strategy check | Next | A report recommends one change or says keep going |
+| 2.6 | Chat instruction becomes a change | Next | The diff is shown, then the next plan uses it |
 
-## 3. Content and approval
+## 3. Planning and content
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
-| 3.1 | Draft from a task, with versions | Done | Each save raises the version |
-| 3.2 | Send for approval | Done | A pending request exists |
-| 3.3 | Approve or reject with a record | Done | Decision row, status and audit line |
-| 3.4 | Copy and mark as handed off | Done | Text copies, status `handoff`, audit line |
-| 3.5 | Model-written draft | Blocked (OpenRouter) | A draft arrives in the person's voice |
-| 3.6 | Length and rule checks before approval | Next | An over-limit draft cannot be approved |
-| 3.7 | Publish to X through the API | Blocked (X app) | A real post appears on a test account |
-| 3.8 | Publish to LinkedIn through the API | Blocked (LinkedIn app) | A real post appears on a test account |
+| 3.1 | Weekly plan from saved rows | Done | Tasks with a reason, platform and date |
+| 3.2 | Approve or skip a task | Done | Status changes and stays |
+| 3.3 | Model-written briefs and drafts | Next | A draft uses memory and cites the claim |
+| 3.4 | Draft checks: length, facts, topics, duplicate | Next | A blocked draft cannot reach approval |
+| 3.5 | Plan learns from last week | Next | A rejected topic does not return |
+| 3.6 | Calendar and due publishing | Next | A due draft publishes or asks on time |
+| 3.7 | Draft from a task with versions | Done | Each save raises the version |
+| 3.8 | Approval request and decision record | Done | Decision row, status and audit line |
+| 3.9 | Copy and mark as handed off | Done | Text copies, status `handoff`, audit line |
 
-## 4. People and reach
-
-| # | Task | State | Done when |
-| --- | --- | --- | --- |
-| 4.1 | Research with web search | Blocked (Tavily) | A search returns three useful people |
-| 4.2 | Save a person and the next step | Next | A saved person has a stage and a next step |
-| 4.3 | Outreach drafts | Next | A message draft waits for approval |
-| 4.4 | Follow-up list | Next | People with no touch in 14 days appear |
-
-## 5. Accounts and platform rules
+## 4. Research and people
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
-| 5.1 | X developer app and OAuth | Blocked (owner) | A test account connects |
-| 5.2 | LinkedIn app with Share on LinkedIn | Blocked (owner) | A test account connects |
-| 5.3 | Token encryption at rest | Next | No plain token in any table |
-| 5.4 | Refresh and reconnect flow | Next | A dead token shows a clear prompt |
-| 5.5 | Platform capability table used by the plan | Done | The plan respects open and closed actions |
-| 5.6 | Autonomy rules beyond pause | Next | A saved narrow rule runs and is recorded |
+| 4.1 | Tavily search and extract with cache | Next | A search returns sources with a date |
+| 4.2 | Topic watch per pillar | Next | One query per pillar per day |
+| 4.3 | People discovery with a reason and source | Next | Three useful people, each with an openable link |
+| 4.4 | Shortlist with stage and next step | Next | A saved person has a stage and a next step |
+| 4.5 | Outreach drafts | Next | A message draft waits for approval |
+| 4.6 | Follow-up due list | Next | People with no touch in 10 days appear |
+| 4.7 | Opportunity list | Next | An opportunity has a source, a reason and a status |
 
-## 6. Runs, reporting and safety
-
-| # | Task | State | Done when |
-| --- | --- | --- | --- |
-| 6.1 | Activity page with every recorded event | Done | Plan runs, requests, decisions, handoffs and audit rows, newest first |
-| 6.2 | Background job runner | Blocked (Trigger.dev) | A weekly run happens with no one on the page |
-| 6.3 | Retry and failure record | Next | A failed task shows `failed` and a reason |
-| 6.4 | Run budgets | Next | A run stops at the step and token limit |
-| 6.5 | Rate limits per user and brand | Next | A burst is rejected, not queued forever |
-
-## 7. Product polish
+## 5. Accounts and publishing
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
-| 7.1 | Onboarding checklist on the dashboard | Next | A new brand sees the next step |
-| 7.2 | Empty and error states on every page | Next | No page shows a blank panel |
-| 7.3 | Mobile pass | Next | Every page works at 390px |
-| 7.4 | Keyboard and contrast pass | Next | A full flow works without a mouse |
-| 7.5 | Settings: timezone, delete account | Next | A person can remove their data |
-| 7.6 | Custom domain and auth redirects | Next | The site runs on its own domain |
+| 5.1 | X OAuth app and token refresh | Blocked (owner) | A test account connects and posts |
+| 5.2 | LinkedIn app, `w_member_social` | Blocked (owner) | A test account connects and posts |
+| 5.3 | Token vault, AES-256-GCM | Next | No plain token in any table or log |
+| 5.4 | Reconnect flow | Next | A dead token pauses the account and asks |
+| 5.5 | Capability table used by the plan | Done | The plan respects open and closed actions |
+| 5.6 | Post metrics capture | Next | Each published post stores its numbers |
 
-## 8. Operations and launch
+## 6. Autonomy
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
-| 8.1 | Sentry errors | Blocked (Sentry) | A test error arrives with a stack |
-| 8.2 | PostHog funnel | Blocked (PostHog) | Signup, plan and approval events show |
-| 8.3 | Backups and restore test | Next | A restore to a scratch project works |
-| 8.4 | Legal pages and data deletion | Next | Terms, privacy and a delete path exist |
-| 8.5 | Uptime check | Next | An alert fires when the site is down |
-| 8.6 | Pricing and billing | After v1 | A person can pay, and limits apply |
+| 6.1 | Mode setting per brand | Next | The mode saves and writes an audit row |
+| 6.2 | Per-action permission table | Next | Every action has `auto`, `ask` or `off` |
+| 6.3 | Permission gate before public tools | Next | A call outside permission cannot run |
+| 6.4 | Limits: daily, weekly, per person, quiet hours | Next | A breach stops the action and records it |
+| 6.5 | Automatic action with a policy decision row | Next | An `auto` post is traceable to its rule |
+| 6.6 | Pause per brand and per account | Next | Pause holds the queue, resume continues |
+| 6.7 | Earned autonomy after 20 clean drafts | Next | The offer appears only with evidence |
+
+## 7. Runs, chat and reports
+
+| # | Task | State | Done when |
+| --- | --- | --- | --- |
+| 7.1 | Activity page with every recorded event | Done | Runs, requests, decisions, handoffs and audit rows, newest first |
+| 7.2 | Durable queue with lease and retry | Blocked (Trigger.dev) | A killed worker resumes without a duplicate |
+| 7.3 | Scheduled daily and weekly runs | Blocked (Trigger.dev) | A run happens with no browser open |
+| 7.4 | Run budgets | Next | A run stops at the step and token limit |
+| 7.5 | Chat thread per brand | Next | A message changes a plan and shows the diff |
+| 7.6 | Daily line and weekly review page | Next | The week is readable in one screen |
+| 7.7 | Weekly mail | Blocked (Resend) | One mail arrives with the review |
+| 7.8 | Notifications for decisions, failures, reports | Next | A notice appears once, not twice |
+
+## 8. Safety and compliance
+
+| # | Task | State | Done when |
+| --- | --- | --- | --- |
+| 8.1 | Approval gate | Done | No draft leaves without a decision |
+| 8.2 | Source-only facts | Next | A draft with an unsaved fact is blocked |
+| 8.3 | Prompt injection defence | Next | A page instruction is ignored and logged |
+| 8.4 | Rate limits per user and brand | Next | A burst is rejected, not queued forever |
+| 8.5 | Audit review in the UI | Done | Every public action shows its rule and time |
+| 8.6 | RLS isolation test after each migration | Done, repeat | Two accounts cannot see each other |
+
+## 9. Product polish and launch
+
+| # | Task | State | Done when |
+| --- | --- | --- | --- |
+| 9.1 | Onboarding checklist | Next | A new brand sees the next step |
+| 9.2 | Empty and error states | Next | No page shows a blank panel |
+| 9.3 | Mobile and keyboard pass | Next | Every page works at 390px and without a mouse |
+| 9.4 | Settings: timezone, quiet hours, delete | Next | A person can remove their data |
+| 9.5 | Sentry and PostHog | Blocked (keys) | An error and a funnel event arrive |
+| 9.6 | Backups, restore, uptime | Next | A restore works and an alert fires |
+| 9.7 | Legal pages and custom domain | Next | Terms, privacy, deletion and a domain exist |
+| 9.8 | Pricing and billing | After v1 | A person can pay and limits apply |
 
 ## The MVP definition of done
 
-1. Sign up, create a brand, finish a profile. **Done.**
-2. Get a weekly plan. **Done from saved rows.** Model-written briefs wait for a key.
-3. Approve one draft and reject one. **Done.**
-4. Publish through a real API, or hand off with a copy action. **Handoff is done.** API publish waits for the two apps.
-5. Activity shows both actions with times and results. **Done.**
-6. No public action without a decision record. **Done.**
+1. Sign up, brand, connected account. **Sign up and brand done. Account blocked.**
+2. Strategy and a weekly plan with a reason per task. **Done from saved rows.**
+3. Research returns real sources. **Key is live; the feature is next.**
+4. A model-written draft passes the checks. **Next.**
+5. One draft published through the API, or handed off. **Handoff done. API blocked.**
+6. A rejection changes the next plan. **Next.**
+7. Weekly review page and mail. **Next.**
+8. A chat message changes the topic focus. **Next.**
+9. Pause stops the next run without losing work. **Next.**
+10. Every public action traces to a permission and a decision. **Half done: decisions yes, permissions next.**
 
-Steps 1, 2, 3, 5 and 6 work today. Step 4 works as a handoff. The MVP is usable now for planning, writing, approval and handoff.
+Steps 1 (partly), 2, 5 (handoff) and 10 (decisions) work today. The rest is the build between here and the MVP.

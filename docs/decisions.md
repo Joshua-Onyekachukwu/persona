@@ -2,6 +2,48 @@
 
 Newest first. One entry per decision that changes the build. Add the date, the choice and the reason.
 
+## 2026-12-12 — Persona is an autonomous brand manager
+
+The product moved from plan-and-draft to run the presence, report, and take direction. Research, discovery and drafting run alone. Public actions follow a per-action permission. The person reviews through reports and chat.
+
+Reason: the owner clarified the vision. A manager that asks about every action is a queue with a chat box.
+
+## 2026-12-12 — Supervised is the default mode
+
+A new brand starts in `supervised`: private work automatic, public work `ask`. `autonomous` for a category is earned after 20 drafts approved without an edit, and needs one confirmation.
+
+Reason: trust is earned with evidence. One bad automatic post costs more than a week of approvals.
+
+## 2026-12-12 — The permission gate is code, not a prompt
+
+`src/lib/agent/gate.ts` checks pause, account health, topics, limits, duplicates and the permission value before every public tool call. Every automatic action writes a decision row with `decided_by = 'policy'` and the rule id.
+
+Reason: a model must not be able to grant itself a permission, and a person must be able to trace every post to a rule.
+
+## 2026-12-12 — Chat is the control surface
+
+One thread per brand. An instruction becomes memory, strategy and queue changes, shown as a diff before it applies.
+
+Reason: people state direction in sentences, not forms. The change still has to be data and it still has to be visible.
+
+## 2026-12-12 — Keys live in env, never in the client
+
+`OPENROUTER_API_KEY` and `TAVILY_API_KEY` are in `.env.local` and the Vercel project env, server only. No `NEXT_PUBLIC_` name for a secret. Supabase holds brand data and encrypted platform tokens, not model or search keys.
+
+Reason: a key in the browser is a public key. A key in a table is a copy that drifts from the env.
+
+## 2026-12-12 — Free model until credits arrive
+
+The OpenRouter key is valid but the account has no credits. `OPENROUTER_MODEL_FAST` and `_REASONING` point at a free model so the path runs. Paid models replace them when credits exist.
+
+Reason: a working free model proves the call path. The rule plan still covers a model failure.
+
+## 2026-12-12 — FAQ art is portrait
+
+The FAQ image sits in a 3:4 frame at 340px wide, next to the questions in a 1040px centred row.
+
+Reason: the owner asked for a vertical image. The same artwork and tokens are kept; only the frame and the row changed.
+
 ## 2026-12-12 — The plan is built from saved rows first
 
 `buildPlanFromStrategy` turns the stored goal, pillars, cadence, audiences and accepted claims into the week. When `OPENROUTER_API_KEY` is set, `buildPlanWithModel` writes sharper briefs from the same facts and falls back to the rule plan on any error.

@@ -2,101 +2,131 @@
 
 ## Shape
 
-A modular monolith on Next.js, deployed on Vercel, with Supabase for data and auth. One central agent. Background work runs on Trigger.dev. No microservices in v1.
+A modular monolith on Next.js, deployed on Vercel, with Supabase for data and auth. One central agent. Durable work runs on Trigger.dev. No microservices in v1.
 
 ```
-Browser
+Browser (chat, views)
   │  server actions / route handlers
   ▼
 Next.js app (Vercel)
-  ├── auth (Supabase SSR)
-  ├── modules (profile, brand, strategy, plan, content, people, approval, activity)
-  ├── agent core (context builder, planner, tool runner)
-  └── integrations (X, LinkedIn, GitHub, Tavily, OpenRouter)
+  ├── auth and brand access (Supabase SSR)
+  ├── views: home, chat, strategy, accounts, content, network,
+  │          opportunities, approvals, activity, reports, settings
+  ├── agent core: context builder, planner, tool loop, permission gate
+  ├── modules: profile, memory, strategy, planning, content, people,
+  │            approvals, activity, reports, notifications, policies
+  └── integrations: X, LinkedIn, Tavily, OpenRouter
         │
-        ├── Supabase Postgres (RLS, storage)
-        └── Trigger.dev (scheduled and long jobs)
+        ├── Supabase Postgres (RLS, storage) + Auth
+        └── Trigger.dev (schedules, queues, retries, long runs)
 ```
+
+The chat is a view over the agent, not a separate product. Every view reads the same brand rows the agent writes.
 
 ## Modules
 
 | Module | Owns | Public surface |
 | --- | --- | --- |
-| `auth` | Session, user record, brand access | `getSession`, `requireUser` |
-| `brands` | Brand container, settings, policies | `listBrands`, `createBrand` |
-| `profile` | Professional profile, claims, sources | `getProfile`, `addClaim` |
-| `memory` | Memory items, search | `remember`, `search` |
-| `strategy` | Goals, audiences, brand strategy | `getStrategy`, `saveStrategy` |
-| `planning` | Weekly plans, tasks | `createPlan`, `approveTask` |
-| `content` | Drafts, versions, handoff | `draft`, `markPublished` |
-| `people` | People, relationships, notes | `findPeople`, `savePerson` |
-| `approvals` | Requests, decisions | `requestApproval`, `decide` |
-| `activity` | Runs, tool calls, reports | `logRun`, `weeklyReport` |
-| `agent` | Context, prompts, planner, tool loop | `runAgentTask` |
-| `integrations` | Platform clients, token vault | per-platform client |
+| `auth` | Session, user, brand access | `getSession`, `requireUser` |
+| `brands` | Brand, settings, mode, pause | `getBrand`, `setMode`, `pauseBrand` |
+| `profile` | Profile, sources, claims | `getProfile`, `acceptClaim` |
+| `memory` | Memory rows, search, context | `remember`, `searchMemory`, `buildBrandContext` |
+| `strategy` | Goals, audiences, positioning, pillars, cadence | `getStrategy`, `saveStrategy` |
+| `planning` | Weekly plans, tasks | `buildPlan`, `approveTask`, `rebuildPlan` |
+| `content` | Drafts, versions, checks, publish state | `draft`, `checkDraft`, `markHandoff` |
+| `people` | People, relationships, follow-ups | `findPeople`, `savePerson`, `touchPerson` |
+| `approvals` | Requests, decisions | `request`, `decide` |
+| `policies` | Autonomy mode, per-action permission, limits | `allowed`, `recordUse` |
+| `activity` | Runs, tool calls, audit view | `logRun`, `listEvents` |
+| `reports` | Daily, weekly, monthly reports | `buildReport`, `sendReport` |
+| `agent` | Context, prompts, tool loop, chat | `runTask`, `chat` |
+| `integrations` | Platform clients, token vault, search | per-platform client |
 
 Rules:
 
-- A module owns its tables. Another module reads through its public functions, not raw SQL.
+- A module owns its tables. Another module calls its functions, not raw SQL.
 - The agent calls tools. Tools call modules. The agent never writes SQL.
-- UI components do not import the service role client.
+- UI components never import the service role client.
+- The permission gate lives inside the tool runner, not in the prompt. A prompt cannot grant a permission.
 
-## Agent design
+## Agent runtime
 
-One agent with a fixed loop:
+One loop, one task at a time per brand and account:
 
-1. **Load context.** Brand, profile claims, goals, recent activity, open approvals, platform limits.
-2. **Choose a task.** From the plan, or a request from the person.
-3. **Plan.** Small step list with the tools it will use.
-4. **Act.** Tool calls with validation, retries and a budget.
-5. **Record.** Write `agent_tool_runs`, `agent_messages` and memory changes.
-6. **Gate.** Any public action becomes an `approval_request` unless a policy allows it.
+1. **Load context.** Brand, mode, permissions, pause state, goal, strategy, memory, open approvals, account health, platform limits.
+2. **Pick a task.** From the queue, the plan, or a chat instruction.
+3. **Plan.** A short step list with tools and stop conditions. Written to `agent_tasks.plan`.
+4. **Act.** One tool at a time, with a timeout and the permission gate before every public call.
+5. **Record.** `agent_tool_runs`, `agent_activity`, memory writes, `audit_logs`.
+6. **Report.** A summary line, plus a notification when a person is needed.
 
-Limits: max steps per run, max tokens per run, max tool calls per run, wall-clock limit. A run that hits a limit stops and reports.
+A run is durable. It is a row in `agent_tasks` with a status. If the worker dies, the task returns to the queue after its lease expires. The run does not depend on an open page.
 
 ## Data flow for a public action
 
 ```
-plan task → agent drafts → policy check → approval request
-   → person decides → publish tool (platform API) → activity log
+plan task → draft → checks (length, facts, topics, duplicate)
+   → permission gate → auto: publish now | ask: approval request
+   → platform API → result → activity + metrics
+   → if the API is closed: handoff with copy-ready text
 ```
 
-If the platform has no publish API for the action, the final step becomes "copy to clipboard / open composer" and the record says `manual_handoff`.
+An automatic action still writes a decision row, with `decided_by = 'policy'` and the rule that allowed it. A person can trace every public action to a rule.
 
-## Auth and permissions
+## Chat and redirection
 
-- Supabase Auth with `@supabase/ssr`. Cookies refreshed in middleware.
-- Access tokens verified with the project JWKS. No extra network call per request.
-- Every user-owned table has `brand_id` and an RLS policy that calls `owns_brand(brand_id)`.
-- The service role client lives in one server-only module and is used only for jobs and admin tasks.
+- One thread per brand, stored in `agent_messages`.
+- A message is a task with `kind = 'chat'`.
+- The agent answers with what it understood, what it changed, and what it will do next.
+- A change to goals, topics or permissions is written as data, then shown as a diff before the next plan uses it.
+- A chat message cannot grant a permission that settings does not allow.
 
 ## Background work
 
 Trigger.dev tasks:
 
-- `weekly-plan` — Sunday, per active brand.
-- `run-queue` — every 15 minutes, picks approved tasks that are due.
-- `daily-research` — finds people and threads for the week.
-- `weekly-report` — builds the activity summary.
+| Task | Schedule | Does |
+| --- | --- | --- |
+| `queue-drain` | every 5 minutes | Picks due tasks per brand, respects pause and quiet hours |
+| `weekly-plan` | Monday 06:00 brand time | Builds the week from results and strategy |
+| `daily-research` | daily 07:00 | Topics, conversations, people |
+| `publish-due` | every 15 minutes | Publishes approved and automatic drafts that are due |
+| `weekly-report` | Monday 07:00 | Builds and sends the review |
+| `monthly-check` | first Monday | Strategy check |
+| `token-refresh` | hourly | Refreshes tokens before expiry, marks dead ones |
 
-Tasks are idempotent. Each one writes a `task_runs` row with a status and an error field.
+Every task is idempotent and writes a `task_runs` row with status, attempt and error.
 
 ## Failure handling
 
-- External calls use timeouts and bounded retries with backoff.
-- A failed tool run marks the task `failed` and creates a notification. It does not retry forever.
-- Integration errors are stored with the platform response, minus secrets.
+- External calls: 20 second timeout, two retries with backoff, then stop.
+- A platform 401 or 403 marks the account `needs_reconnect`, pauses that account and notifies.
+- A failed publish checks the platform for the result before a retry, so a post is never sent twice.
+- A failed run stays visible in activity with the error, minus secrets.
+- A crashed worker releases its lease; the task returns to `queued` at most three times.
+
+## Auth and permissions
+
+- Supabase Auth with `@supabase/ssr`, cookies refreshed in middleware.
+- Access tokens verified with the project JWKS.
+- Every user table has `brand_id` and an RLS policy on `owns_brand(brand_id)`.
+- The service role client lives in one server-only module, used by jobs and the agent.
+- A connected account belongs to one brand. The tool runner refuses a token whose `brand_id` does not match the task.
 
 ## Environments
 
 | Environment | App | Data | Jobs |
 | --- | --- | --- | --- |
-| Local | `next dev` | Supabase project (dev schema) | Inline runner, no Trigger.dev |
-| Preview | Vercel preview | Same project, preview-safe | Disabled |
-| Production | Vercel production | Supabase project | Trigger.dev production |
+| Local | `next dev` | Supabase project | Inline runner; queue off |
+| Preview | Vercel preview | Same project | Off |
+| Production | Vercel | Supabase project | Trigger.dev production |
 
 ## Decisions still open
 
-- Embeddings for memory search: pgvector later, Postgres full-text first.
-- One app at the repo root with a single route tree (current choice).
-- Rate-limit store for public endpoints (Upstash or Postgres).
+| # | Decision | Current lean |
+| --- | --- | --- |
+| 1 | Queue store | Postgres table first, Trigger.dev as the executor |
+| 2 | Memory search | Full-text first, pgvector when recall fails |
+| 3 | Rate limits | Postgres for v1, Upstash when jobs need it |
+| 4 | Metrics source | Platform APIs only; no third-party analytics import |
+| 5 | Public API | None in v1; server actions and one internal job API |

@@ -27,6 +27,28 @@ Build is the gate. A change that fails it does not ship.
 - Vercel holds its own copy. A local change is not a deploy change.
 - Never print a secret. Never paste one into a document.
 
+## Check a key without printing it
+
+```bash
+# OpenRouter: valid key, and does the account have credits?
+curl -s -H "Authorization: Bearer $OPENROUTER_API_KEY" https://openrouter.ai/api/v1/key
+
+# Tavily: live search
+curl -s -X POST https://api.tavily.com/search \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TAVILY_API_KEY" \
+  -d '{"query":"test","max_results":1}'
+
+# Tavily CLI, same key
+tvly auth --json && tvly search "test" --json
+```
+
+A key returns 401 when it is wrong. A 200 with `Insufficient credits` means the key is right and the account balance is empty. Free models still answer.
+
+Set a Vercel key from `.env.local` with `node .preview/set-vercel-env.mjs`; it writes the four server keys to production, preview and development.
+
+Secrets never go in a table. Supabase stores brand data and encrypted platform tokens only.
+
 ## Supabase
 
 Project ref: `zkcjlfteybumoczyyafn`.

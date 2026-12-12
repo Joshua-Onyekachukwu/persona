@@ -2,7 +2,7 @@
   {
     "id": 1,
     "question": "What is Persona?",
-    "answer": "Persona keeps your professional story current and turns it into a weekly plan. It writes the posts, finds the context and prepares the follow-ups. You approve anything that goes out."
+    "answer": "Persona keeps your professional story current and turns it into a weekly plan with a reason for each task. You approve a task, open the draft and decide what goes out."
   },
   {
     "id": 2,
@@ -12,12 +12,12 @@
   {
     "id": 3,
     "question": "Which platforms do you support?",
-    "answer": "X and LinkedIn. Both publish through their own APIs where the rules allow it. Where an API is closed, Persona writes the draft and hands it to you with a copy button."
+    "answer": "X and LinkedIn. Persona plans for both today. Publishing through their APIs is not connected yet, so an approved draft is copied into the platform by hand."
   },
   {
     "id": 4,
     "question": "Will it post without me?",
-    "answer": "No. Every public action waits for your approval. A saved rule can cover a narrow, repeated action later, and you can pause it at any time."
+    "answer": "No. Every public action waits for your approval in this build. You can pause the agent at any time, and the pause keeps the queued work."
   },
   {
     "id": 5,
@@ -27,6 +27,6 @@
   {
     "id": 6,
     "question": "What does it cost?",
-    "answer": "One monthly plan. You can cancel at any time, and nothing is charged without your approval."
+    "answer": "Nothing today. Payment is not connected yet, so no card is charged."
   }
 ]

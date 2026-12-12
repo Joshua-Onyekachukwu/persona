@@ -13,6 +13,8 @@ Ask for a credential only when its phase starts. Never send a secret in chat; pu
 | Vercel access token and project `persona` | `.env.local`, GitHub linked |
 | GitHub repository | `Joshua-Onyekachukwu/persona` |
 | Database migration 0001 | Applied to the Supabase project |
+| `OPENROUTER_API_KEY`, both model names | `.env.local` and Vercel, 2026-12-12. Key valid; account has no credits |
+| `TAVILY_API_KEY` | `.env.local`, Vercel and the `tvly` CLI, 2026-12-12. Live search verified |
 
 ## Missing, needed now
 
@@ -20,10 +22,9 @@ These block real planning and content. Nothing is mocked in their place.
 
 | Item | Why | Effort |
 | --- | --- | --- |
-| `OPENROUTER_API_KEY` | Drafts, planning, evaluation | Minutes, one account |
-| `OPENROUTER_MODEL_FAST` | Cheap model for drafts and extraction | Choose from the OpenRouter list |
-| `OPENROUTER_MODEL_REASONING` | Plan, strategy and quality checks | Choose from the OpenRouter list |
-| `TAVILY_API_KEY` | Web research and people discovery | Minutes, free tier |
+| OpenRouter credits | Paid model for drafts and plans | Minutes, card payment |
+| X developer app | Publish, follow | Days, review by X |
+| LinkedIn developer app | Member posts | Days to weeks |
 
 ## Missing, needed for publishing
 
