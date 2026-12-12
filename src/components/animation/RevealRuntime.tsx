@@ -10,10 +10,8 @@ const RevealRuntime = () => {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
+    // The CSS turns the transition off under prefers-reduced-motion, so the
+    // runtime can mark every element the same way for those users too.
     const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
 
     const observer = new IntersectionObserver(

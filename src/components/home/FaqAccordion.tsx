@@ -13,7 +13,7 @@ const FaqAccordion = () => {
           animationDelay={0.1}>
           {faqData.map((item) => (
             <AccordionItem
-              className="dark:bg-background-6 rounded-[20px] bg-white"
+              className="border-stroke-2 dark:border-stroke-6 bg-background-2/70 dark:bg-background-5 rounded-[20px] border px-5"
               key={item.id}
               value={item.id.toString()}>
               <AccordionTrigger
