@@ -24,6 +24,34 @@ export type PlatformCapability = {
   notes: string | null;
 };
 
+export type ProfileSource = {
+  id: string;
+  brand_id: string;
+  kind: 'url' | 'text' | 'file' | 'import';
+  url: string | null;
+  title: string | null;
+  raw_text: string | null;
+  created_at: string;
+};
+
+export type ProfileClaim = {
+  id: string;
+  brand_id: string;
+  source_id: string | null;
+  claim: string;
+  category: 'role' | 'project' | 'win' | 'skill' | 'writing' | 'other';
+  confidence: number;
+  status: 'proposed' | 'accepted' | 'rejected';
+  created_at: string;
+};
+
+export type ProfessionalProfile = {
+  id: string;
+  brand_id: string;
+  summary: string | null;
+  voice_notes: string | null;
+};
+
 export type Goal = {
   id: string;
   brand_id: string;

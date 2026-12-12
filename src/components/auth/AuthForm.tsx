@@ -11,7 +11,7 @@ const AuthForm = ({ mode, next }: { mode: 'login' | 'signup'; next?: string }) =
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <div className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-8 sm:p-10">
+    <div>
       <h1 className="text-heading-4">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
       <p className="mt-2 mb-8">
         {mode === 'login'

@@ -9,16 +9,20 @@ export const metadata: Metadata = {
   ...generateMetadata('Brand — Persona'),
 };
 
-const sections = [
+type BrandSection = { title: string; body: string; action: string; href?: string };
+
+const sections: BrandSection[] = [
   {
     title: 'Profile',
     body: 'Add your roles, wins and writing samples. Each claim needs a source before you accept it.',
-    action: 'Next phase: profile intake',
+    action: 'Open profile',
+    href: 'profile',
   },
   {
     title: 'Strategy',
     body: 'Set one goal, two audience segments and the cadence you can keep.',
-    action: 'Next phase: strategy',
+    action: 'Open strategy',
+    href: 'strategy',
   },
   {
     title: 'Plan',
@@ -64,7 +68,13 @@ export default async function BrandPage({ params }: { params: Promise<{ id: stri
             className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 flex h-full flex-col rounded-3xl border bg-white p-6">
             <h2 className="text-heading-6">{section.title}</h2>
             <p className="mt-2 flex-1">{section.body}</p>
-            <p className="text-tagline-3 text-secondary/40 dark:text-accent/40 mt-6">{section.action}</p>
+            {section.href ? (
+              <Link href={`/dashboard/brands/${brand.id}/${section.href}`} className="text-tagline-2 text-primary-500 mt-6">
+                {section.action} →
+              </Link>
+            ) : (
+              <p className="text-tagline-3 text-secondary/40 dark:text-accent/40 mt-6">{section.action}</p>
+            )}
           </section>
         ))}
       </div>

@@ -5,17 +5,7 @@ Common Styles all over the sites
   @apply box-border;
 }
 
-[data-ns-animate] {
-  opacity: 0;
-}
 
-@media (prefers-reduced-motion: reduce) {
-  [data-ns-animate] {
-    opacity: 1 !important;
-    filter: none !important;
-    transform: none !important;
-  }
-}
 
 /* ==========Container========== */
 

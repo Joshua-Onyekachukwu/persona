@@ -3,6 +3,8 @@ import Faq from '@/components/home/Faq';
 import Feature from '@/components/home/Feature';
 import Guardrails from '@/components/home/Guardrails';
 import Hero from '@/components/home/Hero';
+import Integration from '@/components/home/Integration';
+import Numbers from '@/components/home/Numbers';
 import Process from '@/components/home/Process';
 import { defaultMetadata } from '@/utils/generateMetaData';
 import { Metadata } from 'next';
@@ -18,6 +20,8 @@ const page = () => {
       <Hero />
       <Feature />
       <Process />
+      <Integration />
+      <Numbers />
       <Guardrails />
       <Faq />
       <CTA
