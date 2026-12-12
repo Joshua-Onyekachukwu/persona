@@ -21,6 +21,8 @@ Start here.
 | [memory.md](memory.md) | You touch what the agent remembers |
 | [integrations.md](integrations.md) | You touch a platform, a scope or a limit |
 | [reporting.md](reporting.md) | You build a report or a mail |
+| [journeys.md](journeys.md) | You build onboarding, chat or a redirect flow |
+| [security.md](security.md) | You touch tokens, RLS, retention or platform rules |
 | [testing.md](testing.md) | You need the check for a phase |
 | [runbook.md](runbook.md) | You run, deploy or debug the app |
 | [decisions.md](decisions.md) | You want to know why something is the way it is |
