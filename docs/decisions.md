@@ -2,6 +2,24 @@
 
 Newest first. One entry per decision that changes the build. Add the date, the choice and the reason.
 
+## 2026-12-12 — The plan is built from saved rows first
+
+`buildPlanFromStrategy` turns the stored goal, pillars, cadence, audiences and accepted claims into the week. When `OPENROUTER_API_KEY` is set, `buildPlanWithModel` writes sharper briefs from the same facts and falls back to the rule plan on any error.
+
+Reason: a plan that needs a paid key cannot be tested or used today. A rule plan is honest, it names a reason for every task, and it upgrades without a rewrite.
+
+## 2026-12-12 — Audit rows are written with the service role
+
+The owner policy on `audit_logs` is read-only. Server actions write the log with the service-role client, and a failed log does not break the user action.
+
+Reason: an audit row must not be editable or forgeable from the browser. The first test showed the insert was blocked, which is why the earlier actions had no log line.
+
+## 2026-12-12 — Approval owns the publish decision
+
+A draft cannot move to `approved` without an `approval_requests` row in `pending` and an `approval_decisions` row from the user. Approval closes the plan task and writes the audit line. Handoff is a separate, recorded step.
+
+Reason: this is the product promise. The gate is data, not a UI hint.
+
 ## 2026-12-12 — Two platforms: X and LinkedIn
 
 GitHub is out of the product. Persona supports X and LinkedIn only, and the landing page, the numbers section and the FAQ say so.

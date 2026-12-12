@@ -13,10 +13,26 @@ What is built, what comes next, and how each step is checked. Read this with `ro
 | Strategy | `dashboard/brands/[id]/strategy` | Positioning, pillars, cadence, goals, audiences, policy saved |
 | Data | `supabase/migrations/0001_init.sql` | 28 tables applied to the live project |
 | Design | tokens, buttons, badges, cards, scroll reveal | Sections share one motion system |
+| Planning | `lib/agent/plan.ts`, `dashboard/brands/[id]/plan` | Plan built from saved rows, task approve and skip saved |
+| Content | `dashboard/brands/[id]/content` | Draft, version, approval request, decision, copy, handoff |
+
+## Built in the last step
+
+### P6 Planning — done
+
+`lib/agent/plan.ts` builds the week from the goal, pillars, cadence, audiences and accepted claims. `buildPlanWithModel` upgrades the briefs when `OPENROUTER_API_KEY` is set, and falls back to the rule plan on any error. The plan page shows the week, the reason for each task, and approve or skip. A rebuild replaces the week. Each run writes a line to `agent_activity`.
+
+Check: the plan page produced 3 tasks from the test brand's saved rows, and an approval moved the task to `approved`.
+
+### P7 Content — done for handoff
+
+A task opens a composer with its brief. The draft saves with a version, then moves `draft` → `in_review` → `approved` or back to `draft`. An approval writes `approval_requests` and `approval_decisions`, closes the plan task to `done`, and logs the action. The approved draft offers a copy button, the platform composer link and a handoff mark. `content_items.plan_task_id` keeps the link to the task.
+
+Check: one draft went from `draft` to `handoff`, with an audit row for each step.
 
 ## Coming next
 
-### P6 Planning
+### P8 Platforms, then P9 Jobs
 
 Goal: a brand gets a weekly plan of 3 to 7 tasks, each with a reason.
 
@@ -40,9 +56,7 @@ Goal: a task becomes a draft, a draft becomes an approval record, and an approva
 - UI: approval inbox with the draft, the target, the rule that matched and the reason from the plan.
 - Check: one draft approved and published or handed off, one rejected, both visible in the activity page.
 
-### P8 Platforms
-
-Goal: a real post goes to X and LinkedIn through their APIs.
+Goal: a real post goes to X and LinkedIn through their APIs. This is the only missing part of P7.
 
 - X: OAuth 2.0 with PKCE, scopes `tweet.read`, `tweet.write`, `users.read`, `offline.access`. Post through `POST /2/tweets`.
 - LinkedIn: OAuth 2.0, scope `w_member_social`, Share on LinkedIn product. Post through `POST /rest/posts` as the member.

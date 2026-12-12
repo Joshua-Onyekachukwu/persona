@@ -10,7 +10,8 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | Can a person sign up and log in? | Yes. Tested in the browser against the live Supabase project. |
 | Can a person create a brand and finish a profile? | Yes. Tested: brand create, profile save, source add, claim add and claim accept. |
 | Can a person set a strategy? | Yes. Positioning, cadence, goals, audiences and the publish policy save to the database. |
-| Can the agent plan and write? | Not yet. The plan and draft code does not exist, and no model key is set. |
+| Can the agent plan and write? | Yes, from saved facts. A weekly plan is built from the goal, pillars, cadence, audiences and accepted claims. Model briefs switch on when a model key exists. |
+| Can a draft go through approval to handoff? | Yes. Draft, send for approval, approve or reject, copy, mark handed off. Tested against the live database. |
 | Can it publish? | No. No X or LinkedIn app is registered. Draft and handoff only. |
 | Can it run in the background? | Not yet. No Trigger.dev key. |
 | Is there fake data in the product? | No. Preview panels are labelled as example data. |
@@ -25,8 +26,8 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | P3 Profile intake | Done | Sources, claims, summary, voice |
 | P4 Memory | Not started | Tables exist, no search or UI |
 | P5 Strategy | Done | Saved per brand, no model call yet |
-| P6 Planning | Next | Needs a model key for real plans |
-| P7 Content | After P6 | Draft, version, approve, handoff |
+| P6 Planning | Done | Rule plan from saved rows; model briefs when a key exists |
+| P7 Content | Done for handoff | Draft, version, approval record, copy, handoff. API publish needs P8 |
 | P8 Platforms | Blocked | X and LinkedIn apps, owner action |
 | P9 Jobs | Blocked | Trigger.dev key |
 | P10 Hardening | Blocked | Sentry, PostHog, Resend keys |
@@ -37,6 +38,11 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 - `npm run build` passes. Routes: marketing, login, signup, dashboard, brand, profile, strategy.
 - Login works in the browser at `127.0.0.1:3000` and on Vercel.
 - A strategy saved in the browser appears in `brand_strategies` for that brand.
+- The plan page builds a week from that strategy: 3 tasks with a reason, a platform and a due date. The row lands in `weekly_plans` and `plan_tasks`.
+- A task approval moves to `approved`, and the plan shows a link to write the draft.
+- A draft goes `draft` → `in_review` → `approved` → `handoff`. The approval request and the decision are both stored, and the plan task closes to `done`.
+- `/content` lists every draft with its status and version.
+- `audit_logs` records `approval_requested`, `draft_approved` and `manual_handoff` through the service role.
 - Row level security hides another user's brand: the second test user sees zero brands.
 - Dark and light themes work on the marketing site and the dashboard.
 - Page sections reveal on scroll with one shared IntersectionObserver; the markup is identical on the server and the client, so hydration is clean.

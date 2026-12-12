@@ -10,8 +10,8 @@ Ten phases. Each one ends with something a person can try, and a check that prov
 | P3 | Profile intake | Sources, claims, profile editor | Done |
 | P4 | Memory | Memory items, full-text search | Not started |
 | P5 | Strategy | Goals, audiences, positioning, autonomy policy | Done |
-| P6 | Planning | Weekly plan and task generation | Next |
-| P7 | Content | Drafts, versions, approval, handoff | After P6 |
+| P6 | Planning | Weekly plan and task generation | Done |
+| P7 | Content | Drafts, versions, approval, handoff | Done for handoff |
 | P8 | Platforms | X and LinkedIn connections | Needs developer apps |
 | P9 | Background runs | Trigger.dev jobs, retries, reports | Needs key |
 | P10 | Hardening | Sentry, PostHog, rate limits, audit review | Needs keys |
