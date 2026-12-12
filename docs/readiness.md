@@ -43,10 +43,20 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 - A draft goes `draft` → `in_review` → `approved` → `handoff`. The approval request and the decision are both stored, and the plan task closes to `done`.
 - `/content` lists every draft with its status and version.
 - `audit_logs` records `approval_requested`, `draft_approved` and `manual_handoff` through the service role.
-- Row level security hides another user's brand: the second test user sees zero brands.
+- Row level security was tested with two accounts: one account saw zero brands from the other.
 - Dark and light themes work on the marketing site and the dashboard.
 - Page sections reveal on scroll with one shared IntersectionObserver; the markup is identical on the server and the client, so hydration is clean.
 - Node 24.15.0, npm 11.12.1, Next 16.5.1, React 19.
+
+## Test data cleanup (2026-12-12)
+
+Removed from the live project:
+
+- Auth user `persona.test.one@example.com`. Its brand `Joshua — Platform Engineering` and every row under it went with it: strategy, `test goal`, accepted claim, plan, tasks, draft, approval and audit rows.
+- Auth user `persona.test.two@example.com`. It owned no brand.
+- Brand `Joshua Onyekachukwu` (`7ed476bc…`), an empty duplicate, owned by `semekjoshua@gmail.com`.
+
+No row with `test` in a strategy, goal or plan field remains. The project now holds real accounts only, one brand, and no plan or content rows.
 
 ## Not verified
 
@@ -60,4 +70,4 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 2. X and LinkedIn developer apps, so publish is not always a manual handoff.
 3. Trigger.dev, so the weekly plan runs without a person opening the page.
 4. Sentry, PostHog and Resend for errors, funnel and mail.
-5. Test data cleanup: test users, a `test` strategy row and a duplicate brand.
+5. A clean production database. Test rows are gone; see the cleanup note below.

@@ -21,7 +21,7 @@ const memory = [
 const ProductPreview = () => {
   return (
     <div className="px-4 md:px-6 lg:px-8 xl:px-0">
-      <RevealAnimation delay={0.6}>
+      <RevealAnimation introDelay={420}>
         <figure className="bg-gradient-to-br from-primary-500 to-ns-cyan dark:from-primary-600 dark:to-background-7 rounded-4xl p-2 shadow-3 sm:p-3">
           <div className="bg-white dark:bg-background-6 overflow-hidden rounded-3xl">
             <div className="border-stroke-2 dark:border-stroke-6 flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-7">

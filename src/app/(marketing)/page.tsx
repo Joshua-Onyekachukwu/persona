@@ -27,7 +27,7 @@ const page = () => {
       <CTA
         className="dark:bg-background-6 border-stroke-2 dark:border-stroke-6 border-t bg-white py-[50px] md:py-[70px] lg:py-[85px] xl:py-[100px]"
         ctaHeading="Your next week starts here."
-        description="Create a brand, approve the plan and publish to X and LinkedIn. The first week is ready in a few minutes."
+        description="Create a brand, finish your profile and save your strategy. Persona turns the saved goals into a weekly plan you approve, task by task."
         primaryHref="/signup"
         primaryLabel="Create your brand"
         secondaryHref="/login"

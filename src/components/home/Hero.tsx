@@ -8,16 +8,16 @@ const Hero = () => {
       <div className="main-container">
         <div className="space-y-[40px] md:space-y-[50px] lg:space-y-[60px] xl:space-y-[70px]">
           <div className="flex flex-col items-center">
-            <RevealAnimation delay={0.1}>
-              <span className="badge badge-green mb-3 md:mb-4 lg:mb-5">Live on X and LinkedIn</span>
+            <RevealAnimation introDelay={0}>
+              <span className="badge badge-green mb-3 md:mb-4 lg:mb-5">Start with a profile and one goal</span>
             </RevealAnimation>
             <div className="space-y-4 md:mx-10 lg:mx-0">
-              <RevealAnimation delay={0.2}>
+              <RevealAnimation introDelay={80}>
                 <h1 className="mx-auto max-w-[900px] text-center">
                   Your professional identity, built in the background.
                 </h1>
               </RevealAnimation>
-              <RevealAnimation delay={0.3}>
+              <RevealAnimation introDelay={170}>
                 <p className="mx-auto max-w-[620px] text-center">
                   Persona learns your story, sets a weekly plan, and writes the posts, research and follow-ups. You
                   approve what goes out. Every time.
@@ -25,7 +25,7 @@ const Hero = () => {
               </RevealAnimation>
             </div>
             <ul className="flex w-full flex-col items-center justify-center gap-y-3 pt-8 text-center sm:w-auto sm:flex-row md:gap-x-4 md:pt-10 lg:pt-12 xl:pt-14">
-              <RevealAnimation delay={0.4} direction="left" offset={50}>
+              <RevealAnimation introDelay={260}>
                 <li className="w-full">
                   <LinkButton
                     href="/signup"
@@ -34,7 +34,7 @@ const Hero = () => {
                   </LinkButton>
                 </li>
               </RevealAnimation>
-              <RevealAnimation delay={0.5} direction="left" offset={50}>
+              <RevealAnimation introDelay={330}>
                 <li className="w-full">
                   <LinkButton
                     href="#how-it-works"
