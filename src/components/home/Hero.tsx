@@ -19,8 +19,8 @@ const Hero = () => {
               </RevealAnimation>
               <RevealAnimation introDelay={170}>
                 <p className="mx-auto max-w-[620px] text-center">
-                  Persona learns your story, sets a weekly plan, and writes the posts, research and follow-ups. You
-                  approve what goes out. Every time.
+                  Persona keeps your story in one place and turns your saved goal into a weekly plan. Every draft waits
+                  for your approval, so you decide what goes out.
                 </p>
               </RevealAnimation>
             </div>

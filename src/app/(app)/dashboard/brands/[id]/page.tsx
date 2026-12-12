@@ -36,6 +36,12 @@ const sections: BrandSection[] = [
     action: 'Open content',
     href: 'content',
   },
+  {
+    title: 'Activity',
+    body: 'Every plan run, approval request, decision, handoff and audit row, newest first.',
+    action: 'Open activity',
+    href: 'activity',
+  },
 ];
 
 export default async function BrandPage({ params }: { params: Promise<{ id: string }> }) {
@@ -68,7 +74,7 @@ export default async function BrandPage({ params }: { params: Promise<{ id: stri
         <span className="badge badge-green">{brand.status}</span>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {sections.map((section) => (
           <section
             key={section.title}

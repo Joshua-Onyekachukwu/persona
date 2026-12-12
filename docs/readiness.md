@@ -12,6 +12,7 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | Can a person set a strategy? | Yes. Positioning, cadence, goals, audiences and the publish policy save to the database. |
 | Can the agent plan and write? | Yes, from saved facts. A weekly plan is built from the goal, pillars, cadence, audiences and accepted claims. Model briefs switch on when a model key exists. |
 | Can a draft go through approval to handoff? | Yes. Draft, send for approval, approve or reject, copy, mark handed off. Tested against the live database. |
+| Can a person see what happened? | Yes. The activity page lists plan runs, approval requests, decisions, handoffs and audit rows, newest first, with time and result. |
 | Can it publish? | No. No X or LinkedIn app is registered. Draft and handoff only. |
 | Can it run in the background? | Not yet. No Trigger.dev key. |
 | Is there fake data in the product? | No. Preview panels are labelled as example data. |
@@ -30,12 +31,12 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | P7 Content | Done for handoff | Draft, version, approval record, copy, handoff. API publish needs P8 |
 | P8 Platforms | Blocked | X and LinkedIn apps, owner action |
 | P9 Jobs | Blocked | Trigger.dev key |
-| P10 Hardening | Blocked | Sentry, PostHog, Resend keys |
+| P10 Hardening | Blocked | Sentry, PostHog, Resend keys; the activity and audit view is built |
 
 ## Verified facts
 
 - `npm run typecheck` passes with no errors.
-- `npm run build` passes. Routes: marketing, login, signup, dashboard, brand, profile, strategy.
+- `npm run build` passes. Routes: marketing, login, signup, dashboard, brand, profile, strategy, plan, content, activity.
 - Login works in the browser at `127.0.0.1:3000` and on Vercel.
 - A strategy saved in the browser appears in `brand_strategies` for that brand.
 - The plan page builds a week from that strategy: 3 tasks with a reason, a platform and a due date. The row lands in `weekly_plans` and `plan_tasks`.
@@ -43,6 +44,7 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 - A draft goes `draft` → `in_review` → `approved` → `handoff`. The approval request and the decision are both stored, and the plan task closes to `done`.
 - `/content` lists every draft with its status and version.
 - `audit_logs` records `approval_requested`, `draft_approved` and `manual_handoff` through the service role.
+- `/activity` merges `agent_activity`, `approval_requests`, `approval_decisions`, `audit_logs` and handed-off drafts into one list, newest first.
 - Row level security was tested with two accounts: one account saw zero brands from the other.
 - Dark and light themes work on the marketing site and the dashboard.
 - Page sections reveal on scroll with one shared IntersectionObserver; the markup is identical on the server and the client, so hydration is clean.

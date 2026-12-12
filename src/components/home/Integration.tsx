@@ -7,18 +7,18 @@ const platforms = [
   {
     name: 'X',
     logo: xLogo,
-    label: 'Posts and replies',
-    note: 'Short writing, sent to the timeline you already post on.',
-    open: ['Publish posts and threads', 'Reply to a mention you pick'],
-    manual: ['Direct messages', 'Follows and likes'],
+    label: 'Posts',
+    note: 'Plan a short post for your timeline, then copy the approved text into X.',
+    open: ['Plan the post in your week', 'Approve the draft'],
+    manual: ['Publishing (not connected)', 'Publishing replies'],
   },
   {
     name: 'LinkedIn',
     logo: linkedinLogo,
     label: 'Member posts',
-    note: 'Longer writing, published to your own profile with the Share on LinkedIn scope.',
-    open: ['Publish member posts', 'Comment on a post you choose'],
-    manual: ['Connection requests', 'People search and messages'],
+    note: 'Plan a longer post for your profile, then copy the approved text into LinkedIn.',
+    open: ['Plan the post in your week', 'Approve the draft'],
+    manual: ['Publishing (not connected)', 'Comments'],
   },
 ];
 
@@ -36,8 +36,8 @@ const Integration = () => {
             </RevealAnimation>
             <RevealAnimation delay={0.3}>
               <p>
-                Persona works with X and LinkedIn. Each one has its own rules, and the plan shows you where the door is
-                open and where it is closed.
+                Persona plans for X and LinkedIn today. Publishing is not connected yet, so an approved draft is copied
+                by hand until each platform app exists.
               </p>
             </RevealAnimation>
           </div>
@@ -61,7 +61,7 @@ const Integration = () => {
 
                 <div className="border-stroke-2 dark:border-stroke-6 mt-auto grid gap-6 border-t pt-6 sm:grid-cols-2">
                   <div className="space-y-3">
-                    <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 uppercase">In the plan</p>
+                    <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 uppercase">Works today</p>
                     <ul className="space-y-2">
                       {platform.open.map((item) => (
                         <li key={item} className="text-tagline-2 text-secondary dark:text-accent flex items-start gap-2">
@@ -76,7 +76,7 @@ const Integration = () => {
                     </ul>
                   </div>
                   <div className="space-y-3">
-                    <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 uppercase">Handed to you</p>
+                    <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 uppercase">Not connected yet</p>
                     <ul className="space-y-2">
                       {platform.manual.map((item) => (
                         <li
@@ -100,7 +100,8 @@ const Integration = () => {
 
         <RevealAnimation delay={0.6}>
           <div className="bg-ns-green/30 dark:bg-background-7 text-tagline-2 text-secondary dark:text-accent mx-auto flex max-w-[760px] items-center justify-center gap-3 rounded-2xl px-5 py-4 text-center">
-            When an API is closed, Persona writes the draft and hands it to you with a copy button.
+            Approved drafts are copied by hand today. When the X and LinkedIn apps are approved, the same approval sends
+            the post through their APIs.
           </div>
         </RevealAnimation>
       </div>
