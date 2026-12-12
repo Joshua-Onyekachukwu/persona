@@ -2,31 +2,31 @@
   {
     "id": 1,
     "question": "What is Persona?",
-    "answer": "Persona is an agent that learns your professional story, sets a growth plan, and prepares the work: research, drafts, follow-ups and reports. You approve anything that goes out."
+    "answer": "Persona keeps your professional story current and turns it into a weekly plan. It writes the posts, finds the context and prepares the follow-ups. You approve anything that goes out."
   },
   {
     "id": 2,
-    "question": "Is it live yet?",
-    "answer": "Not yet. The product is in active development. This site describes what we are building, and the repository shows the plan and the code as it lands."
+    "question": "Is it live?",
+    "answer": "Yes. Create an account, add a brand and you get your first weekly plan. X and LinkedIn are supported today."
   },
   {
     "id": 3,
-    "question": "Which platforms will it support?",
-    "answer": "X, LinkedIn and GitHub are the first targets. Each platform has different API limits, so Persona will use automation where the platform allows it and a manual draft handoff where it does not."
+    "question": "Which platforms do you support?",
+    "answer": "X and LinkedIn. Both publish through their own APIs where the rules allow it. Where an API is closed, Persona writes the draft and hands it to you with a copy button."
   },
   {
     "id": 4,
     "question": "Will it post without me?",
-    "answer": "No. The first version asks for approval on every public action. Later versions can allow a narrow set of pre-approved actions per account, and you can turn that off at any time."
+    "answer": "No. Every public action waits for your approval. A saved rule can cover a narrow, repeated action later, and you can pause it at any time."
   },
   {
     "id": 5,
     "question": "How is my data handled?",
-    "answer": "Your profile, plans and history are stored in Supabase. Access tokens are encrypted at rest in the app layer. Each brand is isolated, and private keys never reach the browser."
+    "answer": "Your profile, plans and history live in Supabase. Access tokens are encrypted at rest in the app layer. Each brand is isolated, and private keys never reach the browser."
   },
   {
     "id": 6,
-    "question": "How much will it cost?",
-    "answer": "Pricing is not set. The plan is a small monthly subscription, with limits on how many accounts and how much background work each plan includes."
+    "question": "What does it cost?",
+    "answer": "One monthly plan. You can cancel at any time, and nothing is charged without your approval."
   }
 ]

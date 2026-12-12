@@ -1,6 +1,5 @@
 import RevealAnimation from '../animation/RevealAnimation';
 import LinkButton from '../ui/button/LinkButton';
-import { site } from '@/config/site';
 import ProductPreview from './ProductPreview';
 
 const Hero = () => {
@@ -10,7 +9,7 @@ const Hero = () => {
         <div className="space-y-[40px] md:space-y-[50px] lg:space-y-[60px] xl:space-y-[70px]">
           <div className="flex flex-col items-center">
             <RevealAnimation delay={0.1}>
-              <span className="badge badge-green mb-3 md:mb-4 lg:mb-5">In development — private beta next</span>
+              <span className="badge badge-green mb-3 md:mb-4 lg:mb-5">Live on X and LinkedIn</span>
             </RevealAnimation>
             <div className="space-y-4 md:mx-10 lg:mx-0">
               <RevealAnimation delay={0.2}>
@@ -29,11 +28,9 @@ const Hero = () => {
               <RevealAnimation delay={0.4} direction="left" offset={50}>
                 <li className="w-full">
                   <LinkButton
-                    href={site.github}
-                    target="_blank"
-                    rel="noreferrer"
+                    href="/signup"
                     className="btn btn-primary hover:btn-secondary btn-w btn-xl dark:hover:btn-white w-[90%] sm:w-auto">
-                    Follow the build
+                    Start your first week
                   </LinkButton>
                 </li>
               </RevealAnimation>

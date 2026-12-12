@@ -7,9 +7,21 @@ interface CTAProps {
   className?: string;
   ctaHeading?: string;
   description?: string;
+  primaryHref?: string;
+  primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
 }
 
-const CTA = ({ className, ctaHeading, description }: CTAProps) => {
+const CTA = ({
+  className,
+  ctaHeading,
+  description,
+  primaryHref = site.github,
+  primaryLabel = 'Open GitHub',
+  secondaryHref = site.docs,
+  secondaryLabel = 'Read the docs',
+}: CTAProps) => {
   return (
     <section className={cn('py-[50px] md:py-20 lg:py-28', className)} aria-label="cta section">
       <div className="main-container">
@@ -25,18 +37,14 @@ const CTA = ({ className, ctaHeading, description }: CTAProps) => {
           <RevealAnimation delay={0.4}>
             <div className="flex flex-col gap-3 sm:flex-row">
               <LinkButton
-                href={site.github}
-                target="_blank"
-                rel="noreferrer"
+                href={primaryHref}
                 className="btn btn-primary btn-lg hover:btn-secondary dark:hover:btn-white">
-                Open GitHub
+                {primaryLabel}
               </LinkButton>
               <LinkButton
-                href={site.docs}
-                target="_blank"
-                rel="noreferrer"
+                href={secondaryHref}
                 className="btn btn-white btn-lg hover:btn-primary dark:btn-transparent">
-                Read the docs
+                {secondaryLabel}
               </LinkButton>
             </div>
           </RevealAnimation>

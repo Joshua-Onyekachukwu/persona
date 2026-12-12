@@ -268,6 +268,49 @@ Common Styles all over the sites
   }
 }
 
+/* ==========SCROLL REVEAL========== */
+
+.reveal {
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    translate 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.reveal.is-armed {
+  opacity: 0;
+  translate: 0 38px;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-armed {
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
+  }
+}
+
+/* ==========CARD FLOW========== */
+
+.card-flow {
+  @apply transition-[transform,box-shadow,border-color] duration-500 ease-out;
+}
+
+.card-flow:hover {
+  @apply -translate-y-1.5 shadow-4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flow:hover {
+    @apply translate-y-0 shadow-none;
+  }
+}
+
 /* ==========MARQUEE LEFT & RIGHT MASK OVERRIDE========== */
 .horizontal-marquee.smooth {
   -webkit-mask: none !important;

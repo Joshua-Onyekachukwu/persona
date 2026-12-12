@@ -1,7 +1,6 @@
 'use client';
 
 import RevealAnimation from '@/components/animation/RevealAnimation';
-import { site } from '@/config/site';
 import { MobileMenuProvider } from '@/context/MobileMenuContext';
 import { useNavbarScroll } from '@/hooks/useScrollHeader';
 import { cn } from '@/utils/cn';
@@ -12,6 +11,7 @@ import { mobileMenuData } from './data';
 
 const navLinks = [
   { label: 'How it works', href: '#how-it-works' },
+  { label: 'Integrations', href: '#integrations' },
   { label: 'Guardrails', href: '#guardrails' },
   { label: 'FAQ', href: '#faq' },
 ];
@@ -52,15 +52,6 @@ const Navbar = () => {
                 ))}
                 <li>
                   <Link
-                    href={site.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-tagline-1 text-secondary/60 hover:text-secondary dark:text-accent/60 dark:hover:text-accent rounded-full border border-transparent px-4 py-2 font-normal transition-all duration-200">
-                    GitHub
-                  </Link>
-                </li>
-                <li>
-                  <Link
                     href="/login"
                     className="text-tagline-1 text-secondary/60 hover:text-secondary dark:text-accent/60 dark:hover:text-accent rounded-full border border-transparent px-4 py-2 font-normal transition-all duration-200">
                     Sign in
@@ -69,12 +60,8 @@ const Navbar = () => {
               </ul>
             </nav>
             <div className="hidden items-center justify-center pr-1 xl:flex">
-              <Link
-                href={site.github}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-md btn-primary hover:btn-white-dark dark:hover:btn-white">
-                <span>Follow the build</span>
+              <Link href="/signup" className="btn btn-md btn-primary hover:btn-white-dark dark:hover:btn-white">
+                <span>Get started</span>
               </Link>
             </div>
             <MobileMenuButton />

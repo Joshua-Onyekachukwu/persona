@@ -1,3 +1,4 @@
+import RevealRuntime from '@/components/animation/RevealRuntime';
 import { ThemeProvider } from '@/components/shared/ThemeProvider';
 import { AppContextProvider } from '@/context/AppContext';
 import { interTight } from '@/utils/font';
@@ -21,6 +22,7 @@ export default function RootLayout({
         <AppContextProvider>
           <ThemeProvider>{children}</ThemeProvider>
         </AppContextProvider>
+        <RevealRuntime />
       </body>
     </html>
   );

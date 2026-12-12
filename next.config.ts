@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   },
   images: {
     qualities: [25, 50, 75, 100],
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'inline',
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
 };
 

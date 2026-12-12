@@ -10,6 +10,7 @@ Start here.
 | [infrastructure.md](infrastructure.md) | You set up a service or a platform |
 | [design-system.md](design-system.md) | You build UI |
 | [roadmap.md](roadmap.md) | You plan the next phase |
+| [implementation-plan.md](implementation-plan.md) | You build the next phase and need the file-level plan |
 | [mvp-scope.md](mvp-scope.md) | You decide what ships |
 | [access-checklist.md](access-checklist.md) | You need a key or an approval |
 | [risks.md](risks.md) | You weigh a trade-off |

@@ -71,10 +71,22 @@ Small pill, `badge` plus a colour utility: `badge-green`, `badge-yellow`, `badge
 
 ## Motion
 
-- Reveal on scroll: `RevealAnimation`, 0.6s, 60px offset, power2.out.
-- Hover lift: `-translate-y-2`, 500ms.
+- Reveal on scroll: `RevealAnimation` adds `reveal` and `data-reveal` to its child. `RevealRuntime` in the root layout arms the elements below the fold and adds `is-visible` through one shared IntersectionObserver. CSS does the fade and the 38px rise in 0.7s.
+- Why not GSAP: the old wrapper set inline styles before hydration and React 19 reported a mismatch. The current version renders the same markup on the server and the client, and the content is readable without JavaScript.
+- Hover flow: `card-flow` moves a card up 6px and raises its shadow over 500ms.
 - Smooth scroll: Lenis, 1.1s, with `scroll-mt-28` on anchor targets.
-- Respect `prefers-reduced-motion` before adding more.
+- `prefers-reduced-motion`: `RevealRuntime` does nothing and the CSS turns the transition off.
+
+## Platform marks
+
+X and LinkedIn logos are real vector files in `public/images/logos/`, drawn on their brand colours, and rendered with `next/image` (`unoptimized`). No letter placeholders.
+
+## Copy rules
+
+- Write in the present tense, as a product that exists. Avoid "will", "soon" and "in development".
+- No waitlist, no "follow the build", no roadmap promises in customer-facing copy.
+- Say what is open and what is not. "Handed to you" is a feature, not a gap.
+- No invented numbers. A count is a product rule or a measured fact.
 
 ## Fixed defects
 
@@ -84,6 +96,8 @@ Small pill, `badge` plus a colour utility: `badge-green`, `badge-yellow`, `badge
 | Gradients declared as `--color-gradient-*` so `bg-gradient-*` does not resolve | Use `bg-linear-*` or an inline gradient |
 | Template demo widget in the root layout | Removed |
 | Template branding, fake stats, team and testimonial blocks | Removed from the landing page |
+| `next-themes` script tag broke React 19 hydration | Replaced with a local `ThemeProvider` |
+| Show/hide theme toggle differed between server and client | Toggle renders after mount and waits for its theme |
 
 ## Rules for new pages
 

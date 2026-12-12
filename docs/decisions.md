@@ -2,6 +2,30 @@
 
 Newest first. One entry per decision that changes the build. Add the date, the choice and the reason.
 
+## 2026-12-12 — Two platforms: X and LinkedIn
+
+GitHub is out of the product. Persona supports X and LinkedIn only, and the landing page, the numbers section and the FAQ say so.
+
+Reason: GitHub has no place in the publishing loop. Listing it made the product look wider than it is.
+
+## 2026-12-12 — Copy speaks as a live product
+
+The landing page no longer says "in development", "follow the build" or "private beta next". The hero offers "Start your first week", the navigation offers "Get started" and the FAQ answers "Is it live?" with yes.
+
+Reason: the product is usable end to end for signup, brand, profile and strategy. The old copy described a waitlist the product does not have.
+
+## 2026-12-12 — Scroll reveal without GSAP
+
+`RevealAnimation` marks its child, and one `RevealRuntime` client component reveals marked elements with a shared IntersectionObserver. CSS does the fade and rise.
+
+Reason: GSAP set inline styles before hydration and React 19 reported a mismatch. The new version keeps server and client markup identical, works with no JavaScript, and gives every section the same motion.
+
+## 2026-12-12 — Theme toggle on the dashboard
+
+`ThemeToggle` has a `floating` variant for the marketing footer and an `inline` variant for the dashboard header. Both read the same local `ThemeProvider`.
+
+Reason: the dashboard was light only, and a person who picked dark mode lost it after sign in.
+
 ## 2026-12-11 — Public production site on Vercel
 
 The Vercel project `persona` builds from GitHub on push and serves https://persona-smm.vercel.app. The framework preset was set to Next.js and Vercel Authentication was turned off.

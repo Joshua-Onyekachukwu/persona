@@ -6,46 +6,49 @@ Ask for a credential only when its phase starts. Never send a secret in chat; pu
 
 | Item | Where it lives |
 | --- | --- |
-| Supabase project URL and publishable key | `.env.local` |
-| Supabase secret key and service role JWT | `.env.local` |
-| Supabase JWKS URL | `.env.local` |
+| Supabase project URL and publishable key | `.env.local` and Vercel |
+| Supabase secret key and service role JWT | `.env.local` and Vercel |
+| Supabase JWKS URL | `.env.local` and Vercel |
 | Supabase database password | `.env.local` |
-| Vercel access token | `.env.local` |
+| Vercel access token and project `persona` | `.env.local`, GitHub linked |
 | GitHub repository | `Joshua-Onyekachukwu/persona` |
+| Database migration 0001 | Applied to the Supabase project |
 
-## Needed for P0 to P2
+## Missing, needed now
 
-| Item | Why | Who |
+These block real planning and content. Nothing is mocked in their place.
+
+| Item | Why | Effort |
 | --- | --- | --- |
-| Vercel project linked to the repo | Deploys and previews | Owner or agent with the token |
-| Supabase Auth settings: site URL and redirect URLs | Login works | Agent through the dashboard or MCP |
-| `CREDENTIAL_ENCRYPTION_KEY` | Generate 32 random bytes, base64 | Agent can generate and store locally |
+| `OPENROUTER_API_KEY` | Drafts, planning, evaluation | Minutes, one account |
+| `OPENROUTER_MODEL_FAST` | Cheap model for drafts and extraction | Choose from the OpenRouter list |
+| `OPENROUTER_MODEL_REASONING` | Plan, strategy and quality checks | Choose from the OpenRouter list |
+| `TAVILY_API_KEY` | Web research and people discovery | Minutes, free tier |
 
-## Needed for P5 to P7
-
-| Item | Why |
-| --- | --- |
-| `OPENROUTER_API_KEY` | Drafts, planning, evaluation |
-| Model IDs for fast and reasoning use | Cost and quality control |
-| `TAVILY_API_KEY` | Research and people discovery |
-
-## Needed for P8
+## Missing, needed for publishing
 
 | Item | Why | Lead time |
 | --- | --- | --- |
-| X developer app, OAuth 2.0 client, write access | Publish posts | Days |
-| X paid tier for search (optional) | Discovery on X | Immediate, about $200/mo |
-| LinkedIn developer app with Share on LinkedIn | Publish member posts | Days to weeks |
-| GitHub OAuth app | Read profile and repos | Minutes |
+| X developer app: OAuth 2.0 client ID and secret, write access | Publish posts and replies | Days, review by X |
+| LinkedIn developer app: client ID and secret, Share on LinkedIn product | Publish member posts | Days to weeks, review by LinkedIn |
 
-## Needed for P9 and P10
+No GitHub app is needed. Persona supports X and LinkedIn only.
 
-| Item | Why |
+## Missing, needed for background runs and hardening
+
+| Item | Why | Effort |
+| --- | --- | --- |
+| `TRIGGER_SECRET_KEY` | Weekly job, retries, reports | Minutes, free tier |
+| `RESEND_API_KEY` and a verified sender domain | Plan and approval mail | Minutes, then DNS |
+| `SENTRY_DSN` | Error tracking | Minutes, free tier |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Funnel and product events | Minutes, free tier |
+
+## Can be generated locally
+
+| Item | Note |
 | --- | --- |
-| `TRIGGER_SECRET_KEY` | Background jobs |
-| `RESEND_API_KEY` and a verified sender domain | Email |
-| `SENTRY_DSN` | Error tracking |
-| `NEXT_PUBLIC_POSTHOG_KEY` | Analytics |
+| `CREDENTIAL_ENCRYPTION_KEY` | 32 random bytes, base64. Needed before the first platform token is stored. |
+| `NEXT_PUBLIC_APP_URL` | Set to the production URL, then to the custom domain. |
 
 ## Rules
 

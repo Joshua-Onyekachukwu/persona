@@ -1,4 +1,5 @@
 import { signOut } from '@/app/(auth)/actions';
+import ThemeToggle from '@/components/shared/ThemeToggle';
 import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -29,6 +30,7 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
           </div>
           <div className="flex items-center gap-4">
             <span className="text-tagline-2 text-secondary/60 dark:text-accent/60 hidden md:inline">{user.email}</span>
+            <ThemeToggle variant="inline" />
             <Link href="/" className="text-tagline-2 text-secondary/60 dark:text-accent/60 hover:text-primary-500">
               Site
             </Link>

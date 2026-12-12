@@ -26,8 +26,12 @@ const page = () => {
       <Faq />
       <CTA
         className="dark:bg-background-6 border-stroke-2 dark:border-stroke-6 border-t bg-white py-[50px] md:py-[70px] lg:py-[85px] xl:py-[100px]"
-        ctaHeading="Built in public. Follow the work."
-        description="Persona is in active development. The plan, the architecture and every decision are in the repository."
+        ctaHeading="Your next week starts here."
+        description="Create a brand, approve the plan and publish to X and LinkedIn. The first week is ready in a few minutes."
+        primaryHref="/signup"
+        primaryLabel="Create your brand"
+        secondaryHref="/login"
+        secondaryLabel="Sign in"
       />
     </main>
   );

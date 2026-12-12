@@ -6,7 +6,7 @@ const steps = [
     iconClass: 'ns-shape-35',
     title: 'Connect an account',
     description:
-      'Link X, LinkedIn or GitHub. Scopes stay as small as the platform allows. Each brand keeps its own records and its own history.',
+      'Link X and LinkedIn. Scopes stay as small as the platform allows, and each brand keeps its own records and history.',
   },
   {
     stepNumber: 'Step 2',

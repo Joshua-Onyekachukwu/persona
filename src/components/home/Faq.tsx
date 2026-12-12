@@ -1,5 +1,5 @@
-import faqArt from '@public/images/persona/faq-art.jpg';
 import Image from 'next/image';
+import faqArt from '@public/images/ns-img-494.png';
 import RevealAnimation from '../animation/RevealAnimation';
 import FaqAccordion from './FaqAccordion';
 
@@ -10,7 +10,7 @@ const Faq = () => {
       className="dark:bg-background-6 scroll-mt-28 bg-white py-[100px] lg:py-[130px] xl:py-[160px]"
       aria-label="Frequently Asked Questions">
       <div className="main-container">
-        <div className="flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-10">
+        <div className="flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-14">
           <div className="space-y-10 text-center lg:max-w-[540px] lg:text-left">
             <div className="space-y-5">
               <RevealAnimation delay={0.1}>
@@ -26,16 +26,13 @@ const Faq = () => {
           </div>
 
           <RevealAnimation delay={0.5}>
-            <figure className="relative w-full max-w-[520px] overflow-hidden rounded-[28px]">
+            <figure className="bg-gradient-to-br from-primary-100 via-background-2 to-ns-cyan/40 dark:from-background-7 dark:via-background-5 dark:to-primary-800/40 relative flex w-full max-w-[520px] items-center justify-center overflow-hidden rounded-[28px] p-6">
               <Image
                 src={faqArt}
-                alt="Abstract artwork in violet and cyan"
-                className="h-auto w-full object-cover"
+                alt="Abstract artwork in green and cyan"
+                className="h-auto w-full object-contain"
                 sizes="(max-width: 1024px) 100vw, 520px"
               />
-              <figcaption className="bg-secondary/80 text-tagline-3 absolute bottom-4 left-4 rounded-full px-3 py-1.5 text-white">
-                Artwork, not a product screenshot
-              </figcaption>
             </figure>
           </RevealAnimation>
         </div>

@@ -1,5 +1,5 @@
-import featureArt from '@public/images/persona/feature-art.jpg';
 import Image from 'next/image';
+import featureArt from '@public/images/persona/feature-art.jpg';
 import RevealAnimation from '../animation/RevealAnimation';
 
 const memory = ['Payments platform, 6 years', 'Led a migration of 2M accounts', 'Writes in short, plain sentences'];
@@ -16,18 +16,18 @@ const Feature = () => {
       className="dark:bg-background-6 scroll-mt-28 bg-white pt-[80px] pb-[100px] md:pt-[100px] xl:pt-[140px] xl:pb-[140px]">
       <div className="main-container">
         <div className="space-y-[40px] md:space-y-[50px] lg:space-y-[60px]">
-          <div className="mx-auto max-w-[660px] space-y-5 text-center">
+          <div className="mx-auto max-w-[700px] space-y-5 text-center">
             <RevealAnimation delay={0.1}>
               <span className="badge badge-green mb-3 md:mb-4">Features</span>
             </RevealAnimation>
             <div className="space-y-3">
               <RevealAnimation delay={0.2}>
-                <h2>An agent with a narrow job and a wide memory.</h2>
+                <h2>The work behind the post is already done.</h2>
               </RevealAnimation>
               <RevealAnimation delay={0.3}>
                 <p>
-                  Most tools help you write one post. Persona keeps the whole picture: who you are, who you want to
-                  reach, and what you did last week.
+                  Your story, your reader and your week live in one place. Every post starts from what is true, not from
+                  a blank page.
                 </p>
               </RevealAnimation>
             </div>
@@ -35,12 +35,12 @@ const Feature = () => {
 
           <div className="flex flex-col items-stretch justify-center gap-6 xl:flex-row">
             <RevealAnimation delay={0.4} className="xl:flex-1">
-              <article className="bg-background-3 dark:bg-background-5 relative flex h-full min-h-[500px] flex-col overflow-hidden rounded-[20px] p-6">
+              <article className="card-flow bg-background-3 dark:bg-background-5 relative flex h-full min-h-[500px] flex-col overflow-hidden rounded-[20px] p-6">
                 <div className="space-y-4">
-                  <h3 className="text-heading-5">It learns your story</h3>
+                  <h3 className="text-heading-5">Your story, with its sources</h3>
                   <p>
-                    Persona builds a profile from what you share. Each claim keeps a link to its source, and only
-                    accepted claims shape the work.
+                    Roles, projects and wins arrive with a link to where they came from. Only the claims you accept
+                    shape the work.
                   </p>
                 </div>
                 <div className="mt-8 flex flex-1 items-center">
@@ -62,12 +62,12 @@ const Feature = () => {
             </RevealAnimation>
 
             <RevealAnimation delay={0.5} className="xl:flex-1">
-              <article className="bg-ns-green flex h-full min-h-[500px] flex-col overflow-hidden rounded-[20px] p-6">
+              <article className="card-flow bg-ns-green flex h-full min-h-[500px] flex-col overflow-hidden rounded-[20px] p-6">
                 <div className="space-y-4">
-                  <h3 className="text-heading-5 text-secondary">It plans the week</h3>
+                  <h3 className="text-heading-5 text-secondary">A week with a reason</h3>
                   <p className="text-secondary/70">
-                    You set the goal. Persona turns it into a small plan with tasks, platforms and a clear reason for
-                    each step.
+                    You set the goal. Persona turns it into a short plan, and each task says why it belongs in your
+                    week.
                   </p>
                 </div>
                 <div className="mt-8 flex flex-1 items-center">
@@ -99,12 +99,12 @@ const Feature = () => {
             </RevealAnimation>
 
             <RevealAnimation delay={0.6} className="xl:flex-1">
-              <article className="bg-background-3 dark:bg-background-5 relative flex h-full min-h-[500px] flex-col overflow-hidden rounded-[20px] p-6">
+              <article className="card-flow bg-background-3 dark:bg-background-5 relative flex h-full min-h-[500px] flex-col overflow-hidden rounded-[20px] p-6">
                 <div className="space-y-4">
-                  <h3 className="text-heading-5">It stops at the line</h3>
+                  <h3 className="text-heading-5">The last word stays yours</h3>
                   <p>
-                    Every public action waits for you. You see the draft, the target and the rule before anything
-                    leaves the system.
+                    Every draft waits for your decision. The record keeps what you approved, what you changed and what
+                    you rejected.
                   </p>
                 </div>
                 <div className="mt-8 flex flex-1 items-center">

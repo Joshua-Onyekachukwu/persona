@@ -1,56 +1,57 @@
 # Readiness assessment
 
-Checked on 2026-12-11 against the repository and the accounts shared so far.
+Checked on 2026-12-12 against the repository, the live site and the database.
 
 ## Summary
 
 | Question | Answer |
 | --- | --- |
-| Can the landing page build and deploy? | Yes. `npm run build` passes, and the site is live at https://persona-smm.vercel.app. |
-| Can auth start? | Yes. Supabase project and keys exist. Auth settings still need the site URL. |
-| Can the agent start? | Partly. Schema and UI are not written, and no model key exists yet. |
-| Can it publish? | No. No platform app is registered. Draft and handoff only. |
+| Can the site build and deploy? | Yes. `npm run build` passes and the site is live at https://persona-smm.vercel.app. |
+| Can a person sign up and log in? | Yes. Tested in the browser against the live Supabase project. |
+| Can a person create a brand and finish a profile? | Yes. Tested: brand create, profile save, source add, claim add and claim accept. |
+| Can a person set a strategy? | Yes. Positioning, cadence, goals, audiences and the publish policy save to the database. |
+| Can the agent plan and write? | Not yet. The plan and draft code does not exist, and no model key is set. |
+| Can it publish? | No. No X or LinkedIn app is registered. Draft and handoff only. |
 | Can it run in the background? | Not yet. No Trigger.dev key. |
-| Is there fake data in the product? | No. The one preview panel is labelled as example data. |
+| Is there fake data in the product? | No. Preview panels are labelled as example data. |
 
 ## By phase
 
-| Phase | Blocked by | Ready when |
+| Phase | State | Note |
 | --- | --- | --- |
-| P0 Foundation | Nothing | Done |
-| P1 Design system | Nothing | Next task |
-| P2 Auth and brands | Auth redirect URLs | Site URL set in Supabase |
-| P3 Profile | P2 | — |
-| P4 Memory | P3 | — |
-| P5 Strategy | OpenRouter key | Key and model IDs |
-| P6 Planning | P5 | — |
-| P7 Content | P6 | — |
-| P8 Platforms | Developer apps | X and LinkedIn approval |
-| P9 Jobs | Trigger.dev key, P7 | Key |
-| P10 Hardening | Sentry, PostHog, Resend keys | Keys |
+| P0 Foundation | Done | Repo, app, landing, docs, env, deploy |
+| P1 Design system | Done | Tokens, buttons, badges, cards, motion |
+| P2 Auth and brands | Done | Email login, session, brand create, RLS |
+| P3 Profile intake | Done | Sources, claims, summary, voice |
+| P4 Memory | Not started | Tables exist, no search or UI |
+| P5 Strategy | Done | Saved per brand, no model call yet |
+| P6 Planning | Next | Needs a model key for real plans |
+| P7 Content | After P6 | Draft, version, approve, handoff |
+| P8 Platforms | Blocked | X and LinkedIn apps, owner action |
+| P9 Jobs | Blocked | Trigger.dev key |
+| P10 Hardening | Blocked | Sentry, PostHog, Resend keys |
 
 ## Verified facts
 
-- `npm install` completes with npm. `bun install` failed to resolve packages on this machine, so npm is the package manager here.
 - `npm run typecheck` passes with no errors.
-- `npm run build` passes. Routes: `/` and `/_not-found`, both static.
-- Node 24.15.0, npm 11.12.1, git 2.56.0.
-- The Supabase project responds with the shared URL. No table exists in `public` yet.
-
-## Verified deploy
-
-- Vercel project `persona` is linked to the GitHub repo and builds on push.
-- The production URL returns 200, and the page hydrates in the browser (animations run, theme class is set).
-- Vercel Authentication was turned off so the site is public. The framework preset was set to Next.js, which fixed a 404 on the first builds.
+- `npm run build` passes. Routes: marketing, login, signup, dashboard, brand, profile, strategy.
+- Login works in the browser at `127.0.0.1:3000` and on Vercel.
+- A strategy saved in the browser appears in `brand_strategies` for that brand.
+- Row level security hides another user's brand: the second test user sees zero brands.
+- Dark and light themes work on the marketing site and the dashboard.
+- Page sections reveal on scroll with one shared IntersectionObserver; the markup is identical on the server and the client, so hydration is clean.
+- Node 24.15.0, npm 11.12.1, Next 16.5.1, React 19.
 
 ## Not verified
 
-- No Supabase migration has been applied.
-- No platform call has been made.
-- The landing page has not been checked on a real phone.
+- No model call, platform call or background job has run.
+- The site has not been checked on a real phone.
+- No automated test suite exists yet.
 
-## Honest gaps
+## Open items before a public launch
 
-1. The design came from a template. Only the landing page is adapted; the design system doc records the tokens, but no shared component library exists yet.
-2. `README` says docs are the source of truth. Keep them current or delete them.
-3. The Vercel token sits in `.env.local`. Rotate it after the project is linked.
+1. Model key and model IDs, so plans and drafts are real.
+2. X and LinkedIn developer apps, so publish is not always a manual handoff.
+3. Trigger.dev, so the weekly plan runs without a person opening the page.
+4. Sentry, PostHog and Resend for errors, funnel and mail.
+5. Test data cleanup: test users, a `test` strategy row and a duplicate brand.

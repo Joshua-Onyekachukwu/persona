@@ -4,7 +4,7 @@
 
 | Service | Job | Plan | State |
 | --- | --- | --- | --- |
-| Supabase | Postgres, Auth, Storage | Free, then Pro at $25/mo | Project created |
+| Supabase | Postgres, Auth, Storage | Free, then Pro at $25/mo | Migration 0001 applied, auth live |
 | Vercel | Hosting, previews | Hobby for review, Pro at $20/mo | Live at https://persona-smm.vercel.app |
 | OpenRouter | Model calls | Pay as you go | Key pending |
 | Trigger.dev | Background jobs | Free tier, then $10/mo | Key pending |
@@ -51,7 +51,6 @@ Names only. Values live in `.env.local` locally and in the Vercel dashboard for 
 | `NEXT_PUBLIC_POSTHOG_KEY` | both | Analytics |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | server | After app approval |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | server | After app approval |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | server | After app approval |
 
 ## Platform reality
 
@@ -69,10 +68,9 @@ These facts shape the product. They are checked against each platform's document
 - Member posts need the `w_member_social` scope and the Share on LinkedIn product.
 - Connections, messaging and people search are not available to third-party apps.
 
-### GitHub
+### Scope decision
 
-- Public profile, repositories and contributions are readable with a normal OAuth app.
-- Good first integration: real data, low risk, no publishing.
+Persona supports X and LinkedIn only. GitHub is not a publishing surface for this product, so it is out of the integration list, the numbers and the copy.
 
 ## Where an API is closed
 
@@ -85,7 +83,7 @@ The repo is linked to the Vercel project `persona`. A push to `main` builds and 
 1. The framework preset is Next.js and Node is 24.x.
 2. Production variables are set in the Vercel dashboard: app URL, Supabase URL, publishable key, secret key and JWKS URL.
 3. Vercel Authentication is off, so the site is public.
-4. Still to do: add the domain to Supabase Auth redirect URLs when auth starts.
+4. Auth redirect URLs point at `127.0.0.1:3000` for local work and the production URL. Add the custom domain when it exists.
 
 ## Cost at v1
 
