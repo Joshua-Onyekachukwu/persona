@@ -7,7 +7,7 @@
 | Supabase | Postgres, Auth, Storage | Free, then Pro at $25/mo | Migration 0001 applied, auth live |
 | Vercel | Hosting, previews | Hobby for review, Pro at $20/mo | Live at https://persona-smm.vercel.app |
 | OpenRouter | Model calls | Pay as you go | Key set; account has no credits, free model in use |
-| Trigger.dev | Background jobs | Free tier, then $10/mo | Key pending |
+| Trigger.dev | Background jobs | Free tier, then $10/mo | Installed, project `proj_afxqwjiiaamzzmsdevbx`; dev worker runs `persona-check`. Production key pending |
 | Tavily | Web search for research | Free tier, then paid | Key set; live search verified |
 | Sentry | Error tracking | Free tier | Key pending |
 | PostHog | Product analytics | Free tier | Key pending |

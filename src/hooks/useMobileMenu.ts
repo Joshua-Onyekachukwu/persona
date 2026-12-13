@@ -18,7 +18,7 @@ interface UseMobileMenuReturn {
  */
 export const useMobileMenu = (): UseMobileMenuReturn => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeSubmenu, setActiveSubmenu] = useState<string | null>('company');
+  const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
 
   // Open mobile menu
   const openMenu = useCallback(() => {
@@ -51,6 +51,20 @@ export const useMobileMenu = (): UseMobileMenuReturn => {
   const closeAllSubmenus = useCallback(() => {
     setActiveSubmenu(null);
   }, []);
+
+  // Escape closes the menu
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMenu();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, closeMenu]);
 
   // Cleanup on unmount
   useEffect(() => {

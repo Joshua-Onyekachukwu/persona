@@ -8,9 +8,9 @@ export const mobileMenuData: MobileMenuGroup[] = [
     title: 'Menu',
     submenu: [
       { id: 'how-it-works', label: 'How it works', href: '/#how-it-works' },
+      { id: 'integrations', label: 'Integrations', href: '/#integrations' },
       { id: 'guardrails', label: 'Guardrails', href: '/#guardrails' },
       { id: 'faq', label: 'FAQ', href: '/#faq' },
-      { id: 'github', label: 'GitHub', href: site.github },
     ],
   },
 ];

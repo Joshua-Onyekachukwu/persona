@@ -479,3 +479,8 @@ Common Styles all over the sites
 .slider-handle.no-transition .handle-circle {
   transition: none !important;
 }
+
+/* The floating theme toggle must not sit over an open mobile menu. */
+body.overflow-hidden #theme-toggle {
+  display: none;
+}

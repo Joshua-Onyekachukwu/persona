@@ -14,7 +14,7 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | Can a draft go through approval to handoff? | Yes. Draft, send for approval, approve or reject, copy, mark handed off. Tested against the live database. |
 | Can a person see what happened? | Yes. `/activity` lists runs, requests, decisions, handoffs and audit rows, newest first, with time and result. |
 | Can it publish? | No. No X or LinkedIn app is registered. Draft and handoff only. |
-| Can it run in the background? | Not yet. No Trigger.dev key. |
+| Can it run in the background? | On a local dev worker. Trigger.dev is installed and `persona-check` ran twice. No production deploy yet. |
 | Can it research? | Yes at the provider level. The Tavily key works and a live search returned results. No product screen uses it yet. |
 | Can it act on its own? | Not yet. One mode exists in data; the permission gate is the next phase. |
 | Is there fake data in the product? | No. Preview panels are labelled as example data. |
@@ -33,7 +33,7 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | P7 Learning | Next | Memory search, context builder, model drafts |
 | P8 Research | Next | Tavily key live; provider next |
 | P9 Accounts | Blocked | X and LinkedIn apps, owner action |
-| P10 Durable runs | Blocked | Trigger.dev key |
+| P10 Durable runs | Started | Dev worker runs `persona-check`; the real jobs are next |
 | P11 Autonomy engine | Needs P9 and P10 | Permission model is specified |
 | P12 Chat control | Next | One thread per brand |
 | P13 Reviews | Needs P10 and Resend | Daily line and weekly review |
@@ -46,6 +46,7 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | OpenRouter | Key valid, no credits | `/api/v1/key` returns the key with $99.79 allowance, but a paid call returns "Insufficient credits". A free model answers |
 | Tavily | Live | A search returned results; `tvly search` works with the same key |
 | Vercel env | Set | Four keys written to production, preview and development |
+| Trigger.dev | Dev only | Project `proj_afxqwjiiaamzzmsdevbx`; `persona-check` returned success twice on the local worker |
 | Supabase | Live, no key copy | Brand data and encrypted platform tokens only; model and search keys stay in env |
 
 ## Verified facts

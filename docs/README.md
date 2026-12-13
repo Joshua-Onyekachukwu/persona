@@ -1,6 +1,6 @@
 # Documentation
 
-Start here.
+Start here. The fresh state, the running processes and the next action are in [tracker.md](tracker.md).
 
 | Document | Read it when |
 | --- | --- |
@@ -16,6 +16,7 @@ Start here.
 | [access-checklist.md](access-checklist.md) | You need a key or an approval |
 | [risks.md](risks.md) | You weigh a trade-off |
 | [readiness.md](readiness.md) | You want the current state |
+| [tracker.md](tracker.md) | You pick up the work or hand it to another agent |
 | [agent-behaviour.md](agent-behaviour.md) | You change the agent or a policy |
 | [autonomy.md](autonomy.md) | You change a permission, a mode or a limit |
 | [memory.md](memory.md) | You touch what the agent remembers |

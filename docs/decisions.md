@@ -2,6 +2,18 @@
 
 Newest first. One entry per decision that changes the build. Add the date, the choice and the reason.
 
+## 2026-12-12 — Trigger.dev runs the background work
+
+Project `proj_afxqwjiiaamzzmsdevbx`, config at `trigger.config.ts`, tasks in `src/trigger/`. Packages pinned to `4.9.7` so the CLI and the SDK match. The dev secret key lives in `.env.local` only.
+
+Reason: a durable queue is the base of every autonomous action. Vercel functions cannot hold a long run, and a browser tab is not a scheduler.
+
+## 2026-12-12 — Mobile menu is a flat list
+
+The mobile menu no longer hides links behind a collapsible group. It lists every section, then Sign in and Get started, and closes on a tap or the Escape key.
+
+Reason: a single hidden group added a tap and hid the main action. A short flat list is faster on a phone.
+
 ## 2026-12-12 — Persona is an autonomous brand manager
 
 The product moved from plan-and-draft to run the presence, report, and take direction. Research, discovery and drafting run alone. Public actions follow a per-action permission. The person reviews through reports and chat.

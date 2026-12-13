@@ -49,6 +49,28 @@ Set a Vercel key from `.env.local` with `node .preview/set-vercel-env.mjs`; it w
 
 Secrets never go in a table. Supabase stores brand data and encrypted platform tokens only.
 
+## Trigger.dev
+
+Project: `proj_afxqwjiiaamzzmsdevbx`. Config: `trigger.config.ts`. Tasks: `src/trigger/`.
+
+```bash
+npx trigger.dev@4.9.7 dev      # local worker, plain logs with CI=1
+npx trigger.dev@4.9.7 deploy   # production worker, needs the prod secret key
+```
+
+- The CLI and both packages are pinned to `4.9.7`. A caret range fails in CI.
+- `TRIGGER_SECRET_KEY` in `.env.local` is the dev key `tr_dev_...`. The production key is a different value.
+- Trigger a task from the dashboard, or with the API:
+
+```bash
+curl -X POST https://api.trigger.dev/api/v1/tasks/persona-check/trigger \
+  -H "Authorization: Bearer $TRIGGER_SECRET_KEY" \
+  -H 'Content-Type: application/json' -d '{"payload":{}}'
+```
+
+- If the worker prints "Connection was lost", the process lost its stdin. Run it in a terminal that stays open.
+- Do not wrap `wait.*`, `triggerAndWait` or `batchTriggerAndWait` in `Promise.all`.
+
 ## Supabase
 
 Project ref: `zkcjlfteybumoczyyafn`.

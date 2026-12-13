@@ -81,8 +81,9 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
 | 7.1 | Activity page with every recorded event | Done | Runs, requests, decisions, handoffs and audit rows, newest first |
-| 7.2 | Durable queue with lease and retry | Blocked (Trigger.dev) | A killed worker resumes without a duplicate |
-| 7.3 | Scheduled daily and weekly runs | Blocked (Trigger.dev) | A run happens with no browser open |
+| 7.2 | Durable queue with lease and retry | Next | A killed worker resumes without a duplicate |
+| 7.3 | Scheduled daily and weekly runs | Next | A run happens with no browser open |
+| 7.3a | Trigger.dev wiring and one test task | Done | `persona-check` succeeded on the dev worker |
 | 7.4 | Run budgets | Next | A run stops at the step and token limit |
 | 7.5 | Chat thread per brand | Next | A message changes a plan and shows the diff |
 | 7.6 | Daily line and weekly review page | Next | The week is readable in one screen |
