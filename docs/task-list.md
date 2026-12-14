@@ -48,7 +48,7 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | 4.1 | Tavily search and extract with cache | Done | A search returns sources, cached for a day |
 | 4.2 | Topic watch per pillar | Done | One query per pillar per day, cached for the day |
 | 4.3 | People discovery with a reason and source | Done | Eight people saved, each with an openable link |
-| 4.4 | Shortlist with stage and next step | Next | A saved person has a stage and a next step |
+| 4.4 | Shortlist with stage and next step | Done | A saved person has a stage and a next step; both save and reload |
 | 4.5 | Outreach drafts | Next | A message draft waits for approval |
 | 4.6 | Follow-up due list | Next | People with no touch in 10 days appear |
 | 4.7 | Opportunity list | Next | An opportunity has a source, a reason and a status |

@@ -1,6 +1,6 @@
 'use server';
 
-import { findPeople, runPillarWatch } from '@/lib/agent/research';
+import { findPeople, relationshipStages, runPillarWatch, savePersonStage } from '@/lib/agent/research';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
 import { revalidatePath } from 'next/cache';
@@ -51,6 +51,42 @@ export async function savePeople(_prev: ResearchState, formData: FormData): Prom
 
   revalidatePath(`/dashboard/brands/${parsed.data.brandId}/research`);
   return { message: `Saved ${result.saved.length} people to the shortlist.` };
+}
+
+const stageInput = z.object({
+  brandId: z.string().uuid(),
+  personId: z.string().uuid(),
+  stage: z.enum(relationshipStages),
+  nextStep: z.string().trim().max(200).optional(),
+});
+
+export async function savePersonStageAction(_prev: ResearchState, formData: FormData): Promise<ResearchState> {
+  const parsed = stageInput.safeParse({
+    brandId: text(formData, 'brandId'),
+    personId: text(formData, 'personId'),
+    stage: text(formData, 'stage'),
+    nextStep: text(formData, 'nextStep'),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
+  }
+
+  const supabase = await createClient();
+  const { data: brand } = await supabase.from('brands').select('id').eq('id', parsed.data.brandId).maybeSingle();
+  if (!brand) {
+    return { error: 'Brand not found.' };
+  }
+
+  const result = await savePersonStage(supabase as unknown as Db, parsed.data.brandId, parsed.data.personId, {
+    stage: parsed.data.stage,
+    nextStep: parsed.data.nextStep,
+  });
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/dashboard/brands/${parsed.data.brandId}/research`);
+  return { message: 'Stage and next step saved.' };
 }
 
 export async function watchPillars(_prev: ResearchState, formData: FormData): Promise<ResearchState> {

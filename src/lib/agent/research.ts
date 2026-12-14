@@ -13,6 +13,10 @@ export type PersonCandidate = {
   reason: string;
 };
 
+export const relationshipStages = ['found', 'contacted', 'replied', 'warm', 'dormant'] as const;
+
+export type RelationshipStage = (typeof relationshipStages)[number];
+
 export type PersonRow = {
   id: string;
   name: string;
@@ -22,6 +26,9 @@ export type PersonRow = {
   source_url: string | null;
   reason: string | null;
   topic: string | null;
+  stage: RelationshipStage;
+  next_step: string | null;
+  last_touch_at: string | null;
   created_at: string;
 };
 
@@ -244,7 +251,79 @@ export async function listPeople(db: Db, brandId: string, limit = 50): Promise<P
     .order('created_at', { ascending: false })
     .limit(limit);
 
-  return (data ?? []) as PersonRow[];
+  const rows = (data ?? []) as Omit<PersonRow, 'stage' | 'next_step' | 'last_touch_at'>[];
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const { data: relationData } = await db
+    .from('relationships')
+    .select('person_id, stage, next_step, last_touch_at')
+    .eq('brand_id', brandId)
+    .in(
+      'person_id',
+      rows.map((row) => row.id),
+    );
+  const byPerson = new Map(
+    (
+      (relationData ?? []) as {
+        person_id: string;
+        stage: RelationshipStage;
+        next_step: string | null;
+        last_touch_at: string | null;
+      }[]
+    ).map((row) => [row.person_id, row]),
+  );
+
+  return rows.map((row) => {
+    const relation = byPerson.get(row.id);
+    return {
+      ...row,
+      stage: relation?.stage ?? 'found',
+      next_step: relation?.next_step ?? null,
+      last_touch_at: relation?.last_touch_at ?? null,
+    };
+  });
+}
+
+// Saves the stage and next step for a saved person. One relationship row per
+// brand and person; a new save updates the same row.
+export async function savePersonStage(
+  db: Db,
+  brandId: string,
+  personId: string,
+  input: { stage: RelationshipStage; nextStep?: string | null },
+): Promise<{ error?: string }> {
+  if (!relationshipStages.includes(input.stage)) {
+    return { error: 'Choose a valid stage.' };
+  }
+
+  const { data: person } = await db
+    .from('people')
+    .select('id')
+    .eq('id', personId)
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (!person) {
+    return { error: 'Person not found.' };
+  }
+
+  const nextStep = (input.nextStep ?? '').trim().slice(0, 200) || null;
+  const { error } = await db.from('relationships').upsert(
+    {
+      brand_id: brandId,
+      person_id: personId,
+      stage: input.stage,
+      next_step: nextStep,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'brand_id,person_id' },
+  );
+
+  if (error) {
+    return { error: error.message };
+  }
+  return {};
 }
 
 // Finds people who talk about the topic and saves a shortlist. Every saved row

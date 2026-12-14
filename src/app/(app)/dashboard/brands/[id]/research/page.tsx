@@ -1,5 +1,5 @@
 import { listPeople, readPillarWatches, searchTopic } from '@/lib/agent/research';
-import { FindPeopleForm, WatchPillarsForm } from '@/components/dashboard/research-forms';
+import { FindPeopleForm, PersonStageForm, WatchPillarsForm } from '@/components/dashboard/research-forms';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
 import type { Brand } from '@/lib/types';
@@ -178,8 +178,8 @@ export default async function ResearchPage({
       <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
         <h2 className="text-heading-6 mb-1">Shortlist</h2>
         <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-5">
-          {people.length} person{people.length === 1 ? '' : 's'}. Each row keeps a profile link and the reason it was
-          saved. Persona does not message anyone.
+          {people.length} person{people.length === 1 ? '' : 's'}. Each row keeps a profile link, the reason it was
+          saved, a stage and a next step. Persona does not message anyone.
         </p>
         {people.length === 0 ? (
           <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">
@@ -191,6 +191,7 @@ export default async function ResearchPage({
               <li key={person.id} className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="badge badge-gray-light">{person.platform === 'x' ? 'X' : 'LinkedIn'}</span>
+                  <span className="badge badge-primary">{person.stage}</span>
                   {person.topic ? (
                     <span className="text-tagline-3 text-secondary/50 dark:text-accent/50">{person.topic}</span>
                   ) : null}
@@ -211,6 +212,17 @@ export default async function ResearchPage({
                     Open the profile →
                   </a>
                 ) : null}
+                {person.next_step ? (
+                  <p className="text-tagline-3 text-secondary/60 dark:text-accent/60 mt-2">
+                    Next step: {person.next_step}
+                  </p>
+                ) : null}
+                <PersonStageForm
+                  brandId={brand.id}
+                  personId={person.id}
+                  stage={person.stage}
+                  nextStep={person.next_step}
+                />
               </li>
             ))}
           </ul>

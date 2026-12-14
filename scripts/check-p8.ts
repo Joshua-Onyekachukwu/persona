@@ -3,7 +3,15 @@
 
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import { findPeople, peopleFromResults, readPillarWatches, runPillarWatch, searchTopic } from '../src/lib/agent/research';
+import {
+  findPeople,
+  listPeople,
+  peopleFromResults,
+  readPillarWatches,
+  runPillarWatch,
+  savePersonStage,
+  searchTopic,
+} from '../src/lib/agent/research';
 import type { Db } from '../src/lib/supabase/db';
 
 const env: Record<string, string> = {};
@@ -73,6 +81,26 @@ async function main() {
 
     const complete = found.saved.filter((person) => person.profile_url && person.reason && person.reason.length > 10);
     console.log(`rows with a source and a reason: ${complete.length}`);
+
+    // Shortlist stage and next step.
+    const firstPerson = found.saved[0];
+    if (firstPerson) {
+      const stageResult = await savePersonStage(db, brandId, firstPerson.id, {
+        stage: 'contacted',
+        nextStep: 'Reply to her latest post',
+      });
+      const updated = await savePersonStage(db, brandId, firstPerson.id, {
+        stage: 'warm',
+        nextStep: 'Ask for a short call next week',
+      });
+      const listed = await listPeople(db, brandId);
+      const row = listed.find((person) => person.id === firstPerson.id);
+      console.log(
+        `stage: save1 error=${stageResult.error ?? 'none'}, save2 error=${updated.error ?? 'none'}; listed stage=${row?.stage}, next step=${row?.next_step}; rows=${listed.length}`,
+      );
+      const bad = await savePersonStage(db, brandId, '00000000-0000-0000-0000-000000000000', { stage: 'found' });
+      console.log(`stage for a missing person rejected: ${Boolean(bad.error)}`);
+    }
 
     // Topic watch: one query per pillar per day.
     await db.from('brand_strategies').insert({ brand_id: brandId, pillars: ['AI engineering'], cadence: { level: 'steady' } });
