@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import { findPeople, peopleFromResults, searchTopic } from '../src/lib/agent/research';
+import { findPeople, peopleFromResults, readPillarWatches, runPillarWatch, searchTopic } from '../src/lib/agent/research';
 import type { Db } from '../src/lib/supabase/db';
 
 const env: Record<string, string> = {};
@@ -73,6 +73,21 @@ async function main() {
 
     const complete = found.saved.filter((person) => person.profile_url && person.reason && person.reason.length > 10);
     console.log(`rows with a source and a reason: ${complete.length}`);
+
+    // Topic watch: one query per pillar per day.
+    await db.from('brand_strategies').insert({ brand_id: brandId, pillars: ['AI engineering'], cadence: { level: 'steady' } });
+    const firstWatch = await runPillarWatch(db, brandId, 5);
+    console.log(
+      `watch run 1: ${firstWatch.watches.length} pillar(s), searched=${firstWatch.searched}, cached=${firstWatch.cached}, error=${firstWatch.error ?? 'none'}`,
+    );
+    const secondWatch = await runPillarWatch(db, brandId, 5);
+    console.log(
+      `watch run 2 same day: searched=${secondWatch.searched}, cached=${secondWatch.cached}`,
+    );
+    const cachedWatch = await readPillarWatches(db, brandId);
+    console.log(
+      `watch page read: ${cachedWatch.map((watch) => `${watch.pillar}=${watch.results.length}`).join(', ')}`,
+    );
   } finally {
     const { error: deleteError } = await db.from('brands').delete().eq('id', brandId);
     console.log(deleteError ? `cleanup failed: ${deleteError.message}` : `deleted temporary brand ${brandId} and its rows.`);

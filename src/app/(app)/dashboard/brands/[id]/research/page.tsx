@@ -1,5 +1,5 @@
-import { listPeople, searchTopic } from '@/lib/agent/research';
-import { FindPeopleForm } from '@/components/dashboard/research-forms';
+import { listPeople, readPillarWatches, searchTopic } from '@/lib/agent/research';
+import { FindPeopleForm, WatchPillarsForm } from '@/components/dashboard/research-forms';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
 import type { Brand } from '@/lib/types';
@@ -43,7 +43,7 @@ export default async function ResearchPage({
 
   const query = (topic ?? '').trim();
   const outcome = query ? await searchTopic(db, brand.id, query, 8) : null;
-  const people = await listPeople(db, brand.id);
+  const [people, watches] = await Promise.all([listPeople(db, brand.id), readPillarWatches(db, brand.id)]);
 
   return (
     <div className="space-y-10">
@@ -123,6 +123,56 @@ export default async function ResearchPage({
             <FindPeopleForm brandId={brand.id} topic={query} />
           </div>
         ) : null}
+      </section>
+
+      <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+        <h2 className="text-heading-6 mb-1">Topic watch</h2>
+        <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-4 max-w-[640px]">
+          One search per content pillar per day. A second run on the same day reads the cache and spends no search
+          credit.
+        </p>
+        {watches.length === 0 ? (
+          <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">
+            No content pillar yet. Add pillars in Strategy, then come back here.
+          </p>
+        ) : (
+          <>
+            <ul className="space-y-3">
+              {watches.map((watch) => (
+                <li
+                  key={watch.pillar}
+                  className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-tagline-1 text-secondary dark:text-accent font-medium">{watch.pillar}</p>
+                    <span className="text-tagline-3 text-secondary/50 dark:text-accent/50">
+                      {watch.results.length > 0
+                        ? `${watch.results.length} result${watch.results.length === 1 ? '' : 's'} today`
+                        : 'No watch yet today'}
+                    </span>
+                  </div>
+                  {watch.results.length > 0 ? (
+                    <ul className="mt-3 space-y-1">
+                      {watch.results.slice(0, 3).map((result) => (
+                        <li key={result.url}>
+                          <a
+                            href={result.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-tagline-2 text-primary-500">
+                            {result.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4">
+              <WatchPillarsForm brandId={brand.id} />
+            </div>
+          </>
+        )}
       </section>
 
       <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">

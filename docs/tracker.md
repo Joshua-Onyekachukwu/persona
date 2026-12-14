@@ -13,7 +13,7 @@ The one page to read before you work, and to update after you work. Any agent or
 | Strategy and goals | Working | Strategy version history | — |
 | Weekly plan | Rule plan works, model path wired | Rebuild reads the new pillars | OpenRouter credits |
 | Content and approval | Model drafts with checks, row fallback, citations | — | Free model daily limit |
-| Research (P8) | Tavily search, 24h cache, people shortlist with source and reason | Topic watch per pillar | — |
+| Research (P8) | Tavily search, 24h cache, people shortlist with source and reason, pillar topic watch once a day | — | — |
 | Chat control (P12) | Instruction writes a memory or pillar, diff shown, thread saved | More instruction kinds | — |
 | Activity page | Working, newest first | Permission and rule column (P11) | — |
 | Background runs | Trigger.dev dev worker runs `persona-check` | Real jobs: `weekly-plan`, `queue-drain` (P10) | Production secret key |
@@ -25,7 +25,7 @@ The one page to read before you work, and to update after you work. Any agent or
 
 ## In progress
 
-Nothing is half built. P7, P8 and P12 work and passed their checks. The next unblocked step is topic watch per pillar (the rest of P8), then P13 needs a mail key and P9 and P10 need external accounts.
+Nothing is half built. P7, P8 and P12 work and passed their checks. P8 is complete with the pillar topic watch. The next unblocked step is the research shortlist stage and next step (4.4), then P9, P10 and P13 need external keys.
 
 ## Running processes
 
@@ -54,9 +54,9 @@ Use `task-list.md` for the full list, `roadmap.md` for the order and `implementa
 
 ### Now
 
-1. P8 remainder: topic watch per pillar, one query per pillar per day.
-2. P10 Durable runs: queue table, Trigger.dev jobs, retries, pause (needs the production key).
-3. P12 more instruction kinds: a wider set, still with a diff and no permission change.
+1. P10 Durable runs: queue table, Trigger.dev jobs, retries, pause (needs the production key).
+2. P12 more instruction kinds: a wider set, still with a diff and no permission change.
+3. Research shortlist: stage, next step, outreach drafts and follow-up list.
 
 ### Next
 
@@ -111,7 +111,7 @@ No new migration for memory edit. `superseded_by` is from `0004`.
 | Check | Command | Result |
 | --- | --- | --- |
 | P7 search and fallback | `npx tsx scripts/check-p7.ts` | Phrase found; fallback cites the row; all checks pass; an unsourced number fails |
-| P8 research | `npx tsx scripts/check-p8.ts` | 8 results; second call cached; 8 people with a source and a reason |
+| P8 research | `npx tsx scripts/check-p8.ts` | 8 results; second call cached; 8 people with a source and a reason; watch ran twice with one search; page read shows 8 for the pillar |
 | P12 chat | `npx tsx scripts/check-p12.ts <brandId> "RAG evaluations"` | Pillar added; next plan uses it; diff recorded |
 | Memory page | Browser at 1440 | Rows, badges, search and remove shown |
 | Research page | Browser at 1440 | Search form and shortlist with open links |
@@ -123,6 +123,7 @@ Screenshots: `.preview/p7-memory.png`, `.preview/p8-research.png`, `.preview/p12
 
 | Date | Change |
 | --- | --- |
+| 2026-12-14 | P8 topic watch: one cached search per pillar per day, run from the Research page |
 | 2026-12-14 | Memory edit: a new row replaces the old one; the old row stays as superseded with a link and shows in History |
 | 2026-12-13 | P12 chat: instruction, memory or pillar write, diff, thread |
 | 2026-12-13 | P8 research: Tavily search, cache, people shortlist |

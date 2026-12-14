@@ -164,6 +164,78 @@ export async function searchTopic(db: Db, brandId: string, topic: string, maxRes
   return { results: search.results, cached: false };
 }
 
+export type PillarWatch = {
+  pillar: string;
+  results: WebResult[];
+  expiresAt: string | null;
+  error?: string;
+};
+
+export async function listPillars(db: Db, brandId: string): Promise<string[]> {
+  const { data } = await db.from('brand_strategies').select('pillars').eq('brand_id', brandId).maybeSingle();
+  return ((data?.pillars as string[] | undefined) ?? []).map((pillar) => String(pillar).trim()).filter(Boolean);
+}
+
+// Reads today's cached watch for each pillar without spending a search call.
+export async function readPillarWatches(db: Db, brandId: string): Promise<PillarWatch[]> {
+  const pillars = await listPillars(db, brandId);
+  if (pillars.length === 0) {
+    return [];
+  }
+
+  const keys = [...new Set(pillars.map((pillar) => pillar.toLowerCase()))];
+  const { data } = await db
+    .from('research_results')
+    .select('topic, results, expires_at')
+    .eq('brand_id', brandId)
+    .in('topic', keys)
+    .gt('expires_at', new Date().toISOString());
+  const byTopic = new Map(
+    ((data ?? []) as { topic: string; results: WebResult[]; expires_at: string }[]).map((row) => [row.topic, row]),
+  );
+
+  return pillars.map((pillar) => {
+    const row = byTopic.get(pillar.toLowerCase());
+    return {
+      pillar,
+      results: row ? row.results : [],
+      expiresAt: row ? row.expires_at : null,
+    };
+  });
+}
+
+// One query per pillar per day. The day cache in searchTopic is the limit:
+// a second run on the same day reads the cache and spends no search credit.
+export async function runPillarWatch(
+  db: Db,
+  brandId: string,
+  maxResults = 5,
+): Promise<{ watches: PillarWatch[]; searched: number; cached: number; error?: string }> {
+  const pillars = await listPillars(db, brandId);
+  if (pillars.length === 0) {
+    return { watches: [], searched: 0, cached: 0, error: 'Add at least one content pillar in Strategy first.' };
+  }
+
+  const watches: PillarWatch[] = [];
+  let searched = 0;
+  let cached = 0;
+  let firstError: string | undefined;
+
+  for (const pillar of pillars) {
+    const outcome = await searchTopic(db, brandId, pillar, maxResults);
+    if (outcome.error) {
+      firstError = firstError ?? outcome.error;
+    } else if (outcome.cached) {
+      cached += 1;
+    } else {
+      searched += 1;
+    }
+    watches.push({ pillar, results: outcome.results, expiresAt: null, error: outcome.error });
+  }
+
+  return { watches, searched, cached, error: searched === 0 && cached === 0 ? firstError : undefined };
+}
+
 export async function listPeople(db: Db, brandId: string, limit = 50): Promise<PersonRow[]> {
   const { data } = await db
     .from('people')

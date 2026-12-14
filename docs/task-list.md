@@ -46,7 +46,7 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
 | 4.1 | Tavily search and extract with cache | Done | A search returns sources, cached for a day |
-| 4.2 | Topic watch per pillar | Next | One query per pillar per day |
+| 4.2 | Topic watch per pillar | Done | One query per pillar per day, cached for the day |
 | 4.3 | People discovery with a reason and source | Done | Eight people saved, each with an openable link |
 | 4.4 | Shortlist with stage and next step | Next | A saved person has a stage and a next step |
 | 4.5 | Outreach drafts | Next | A message draft waits for approval |
@@ -85,7 +85,7 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | 7.3 | Scheduled daily and weekly runs | Next | A run happens with no browser open |
 | 7.3a | Trigger.dev wiring and one test task | Done | `persona-check` succeeded on the dev worker |
 | 7.4 | Run budgets | Next | A run stops at the step and token limit |
-| 7.5 | Chat thread per brand | Next | A message changes a plan and shows the diff |
+| 7.5 | Chat thread per brand | Done | A message changes a plan and shows the diff |
 | 7.6 | Daily line and weekly review page | Next | The week is readable in one screen |
 | 7.7 | Weekly mail | Blocked (Resend) | One mail arrives with the review |
 | 7.8 | Notifications for decisions, failures, reports | Next | A notice appears once, not twice |

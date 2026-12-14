@@ -32,7 +32,7 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | P5 Planning and content | Done | Plan, draft, approval, handoff |
 | P6 Activity | Done | One list, newest first |
 | P7 Learning | Done | Memory search, context builder, model drafts, checks |
-| P8 Research | Done | Tavily search, cache, people shortlist; topic watch next |
+| P8 Research | Done | Tavily search, cache, people shortlist, pillar topic watch once a day |
 | P9 Accounts | Blocked | X and LinkedIn apps, owner action |
 | P10 Durable runs | Started | Dev worker runs `persona-check`; the real jobs are next |
 | P11 Autonomy engine | Needs P9 and P10 | Permission model is specified |

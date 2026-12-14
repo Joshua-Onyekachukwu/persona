@@ -1,6 +1,6 @@
 'use server';
 
-import { findPeople } from '@/lib/agent/research';
+import { findPeople, runPillarWatch } from '@/lib/agent/research';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
 import { revalidatePath } from 'next/cache';
@@ -51,4 +51,38 @@ export async function savePeople(_prev: ResearchState, formData: FormData): Prom
 
   revalidatePath(`/dashboard/brands/${parsed.data.brandId}/research`);
   return { message: `Saved ${result.saved.length} people to the shortlist.` };
+}
+
+export async function watchPillars(_prev: ResearchState, formData: FormData): Promise<ResearchState> {
+  const parsed = input.safeParse({ brandId: text(formData, 'brandId'), topic: 'pillars' });
+  if (!parsed.success) {
+    return { error: 'Brand not found.' };
+  }
+
+  const supabase = await createClient();
+  const { data: brand } = await supabase.from('brands').select('id').eq('id', parsed.data.brandId).maybeSingle();
+  if (!brand) {
+    return { error: 'Brand not found.' };
+  }
+
+  const result = await runPillarWatch(supabase as unknown as Db, parsed.data.brandId, 5);
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  if (result.searched > 0) {
+    await supabase.from('agent_activity').insert({
+      brand_id: parsed.data.brandId,
+      kind: 'research',
+      summary: `Checked ${result.searched} pillar${result.searched === 1 ? '' : 's'} today. ${result.cached} came from today’s cache.`,
+    });
+  }
+
+  revalidatePath(`/dashboard/brands/${parsed.data.brandId}/research`);
+  if (result.searched === 0) {
+    return { message: `All ${result.cached} pillar watch(es) are already from today. No new search was made.` };
+  }
+  return {
+    message: `Checked ${result.searched} pillar${result.searched === 1 ? '' : 's'} today${result.cached ? `; ${result.cached} came from today’s cache` : ''}.`,
+  };
 }
