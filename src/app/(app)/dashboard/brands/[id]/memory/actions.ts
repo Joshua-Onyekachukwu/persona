@@ -1,6 +1,6 @@
 'use server';
 
-import { forget, remember, type MemoryKind } from '@/lib/agent/memory';
+import { forget, remember, supersede, type MemoryKind } from '@/lib/agent/memory';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
@@ -78,6 +78,52 @@ export async function addMemory(_prev: MemoryState, formData: FormData): Promise
 
   revalidatePath(path(parsed.data.brandId));
   return { message: 'Memory saved. Every plan and draft can use it now.' };
+}
+
+export async function editMemory(_prev: MemoryState, formData: FormData): Promise<MemoryState> {
+  const parsed = memoryInput.safeParse({
+    brandId: text(formData, 'brandId'),
+    kind: text(formData, 'kind') || 'fact',
+    content: text(formData, 'content'),
+    topics: text(formData, 'topics'),
+    sourceId: text(formData, 'sourceId'),
+    confidence: text(formData, 'confidence') || 'stated',
+  });
+  const memoryId = text(formData, 'memoryId');
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
+  }
+  if (!z.string().uuid().safeParse(memoryId).success) {
+    return { error: 'Memory row not found.' };
+  }
+
+  const supabase = await createClient();
+  const { data: brand } = await supabase.from('brands').select('id').eq('id', parsed.data.brandId).maybeSingle();
+  if (!brand) {
+    return { error: 'Brand not found.' };
+  }
+
+  const result = await supersede(supabase as unknown as Db, parsed.data.brandId, memoryId, {
+    kind: parsed.data.kind as MemoryKind,
+    content: parsed.data.content,
+    sourceId: parsed.data.sourceId || null,
+    confidence: parsed.data.confidence,
+    topics: (parsed.data.topics ?? '').split(',').map((topic) => topic.trim()).filter(Boolean),
+  });
+
+  if (!result.item) {
+    return { error: result.error ?? 'Could not save the memory.' };
+  }
+
+  await logAudit({
+    brand_id: parsed.data.brandId,
+    action: 'memory_edited',
+    target: result.item.id,
+    metadata: { kind: result.item.kind, previous_id: memoryId },
+  });
+
+  revalidatePath(path(parsed.data.brandId));
+  return { message: 'Memory saved. The old row is kept as superseded.' };
 }
 
 export async function removeMemory(formData: FormData): Promise<void> {

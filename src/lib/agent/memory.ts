@@ -13,6 +13,7 @@ export type MemoryItem = {
   confidence: MemoryConfidence;
   topics: string[];
   status: 'active' | 'superseded' | 'removed';
+  superseded_by: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -37,7 +38,7 @@ export const memoryKinds: MemoryKind[] = [
   'event',
 ];
 
-const columns = 'id, brand_id, kind, content, source_id, confidence, topics, status, created_at, updated_at';
+const columns = 'id, brand_id, kind, content, source_id, confidence, topics, status, superseded_by, created_at, updated_at';
 
 function cleanTopics(topics: string[] | undefined): string[] {
   if (!topics) {
@@ -158,22 +159,56 @@ export async function forget(db: Db, brandId: string, memoryId: string): Promise
   return {};
 }
 
+export async function listSupersededMemory(db: Db, brandId: string, limit = 20): Promise<MemoryItem[]> {
+  const { data } = await db
+    .from('memory_items')
+    .select(columns)
+    .eq('brand_id', brandId)
+    .eq('status', 'superseded')
+    .order('updated_at', { ascending: false })
+    .limit(limit);
+
+  return (data ?? []) as MemoryItem[];
+}
+
+// An edit writes a new row and marks the old row superseded. The old row stays
+// in the table with a link to its replacement, so history is never lost.
 export async function supersede(
   db: Db,
   brandId: string,
   oldId: string,
   input: NewMemory,
 ): Promise<MemoryResult> {
+  const { data: old } = await db
+    .from('memory_items')
+    .select('id, status')
+    .eq('id', oldId)
+    .eq('brand_id', brandId)
+    .maybeSingle();
+
+  if (!old) {
+    return { error: 'Memory row not found.' };
+  }
+  if (old.status !== 'active') {
+    return { error: 'Only an active memory row can be edited.' };
+  }
+
   const next = await remember(db, brandId, input);
   if (!next.item) {
     return next;
   }
 
-  await db
+  const { error } = await db
     .from('memory_items')
     .update({ status: 'superseded', superseded_by: next.item.id })
     .eq('id', oldId)
     .eq('brand_id', brandId);
+
+  if (error) {
+    // Do not leave two active copies when the old row cannot be marked.
+    await db.from('memory_items').delete().eq('id', next.item.id).eq('brand_id', brandId);
+    return { error: error.message };
+  }
 
   return next;
 }

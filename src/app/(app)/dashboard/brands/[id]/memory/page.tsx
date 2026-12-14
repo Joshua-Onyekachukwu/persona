@@ -1,6 +1,6 @@
 import { removeMemory } from '@/app/(app)/dashboard/brands/[id]/memory/actions';
-import { MemoryForm } from '@/components/dashboard/memory-forms';
-import { listMemory, searchMemory, type MemoryItem } from '@/lib/agent/memory';
+import { MemoryEditForm, MemoryForm } from '@/components/dashboard/memory-forms';
+import { listMemory, listSupersededMemory, searchMemory, type MemoryItem } from '@/lib/agent/memory';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
 import type { Brand, ProfileSource } from '@/lib/types';
@@ -27,7 +27,15 @@ function sourceLabel(source: ProfileSource) {
   return source.title || source.url || (source.raw_text ? source.raw_text.slice(0, 60) : 'Source');
 }
 
-function MemoryRow({ memory, source }: { memory: MemoryItem; source: string | null }) {
+function MemoryRow({
+  memory,
+  source,
+  sources,
+}: {
+  memory: MemoryItem;
+  source: string | null;
+  sources: { id: string; label: string }[];
+}) {
   return (
     <li className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -44,13 +52,16 @@ function MemoryRow({ memory, source }: { memory: MemoryItem; source: string | nu
         <p className="text-tagline-3 text-secondary/50 dark:text-accent/50">
           {source ? `Source: ${source}` : 'Your own words'} · {new Date(memory.created_at).toLocaleDateString('en-GB')}
         </p>
-        <form action={removeMemory}>
-          <input type="hidden" name="brandId" value={memory.brand_id} />
-          <input type="hidden" name="memoryId" value={memory.id} />
-          <button type="submit" className="text-tagline-3 text-secondary/50 dark:text-accent/50 hover:text-primary-500">
-            Remove from memory
-          </button>
-        </form>
+        <div className="flex flex-wrap items-center gap-4">
+          <MemoryEditForm memory={memory} sources={sources} />
+          <form action={removeMemory}>
+            <input type="hidden" name="brandId" value={memory.brand_id} />
+            <input type="hidden" name="memoryId" value={memory.id} />
+            <button type="submit" className="text-tagline-3 text-secondary/50 dark:text-accent/50 hover:text-primary-500">
+              Remove from memory
+            </button>
+          </form>
+        </div>
       </div>
     </li>
   );
@@ -75,15 +86,18 @@ export default async function MemoryPage({
   const db = supabase as unknown as Db;
 
   const query = (q ?? '').trim();
-  const [memories, found, { data: sourceData }] = await Promise.all([
+  const [memories, found, superseded, { data: sourceData }] = await Promise.all([
     query ? Promise.resolve([]) : listMemory(db, brand.id),
     query ? searchMemory(db, brand.id, query, 40) : Promise.resolve([]),
+    query ? Promise.resolve([]) : listSupersededMemory(db, brand.id),
     supabase.from('profile_sources').select('*').eq('brand_id', brand.id).order('created_at', { ascending: false }),
   ]);
 
   const sources = (sourceData ?? []) as ProfileSource[];
+  const sourceOptions = sources.map((source) => ({ id: source.id, label: sourceLabel(source) }));
   const sourceById = new Map(sources.map((source) => [source.id, sourceLabel(source)]));
   const rows = query ? found : memories;
+  const contentById = new Map([...memories, ...superseded].map((item) => [item.id, item.content]));
 
   return (
     <div className="space-y-10">
@@ -142,6 +156,7 @@ export default async function MemoryPage({
                   key={memory.id}
                   memory={memory}
                   source={memory.source_id ? sourceById.get(memory.source_id) ?? 'Source removed' : null}
+                  sources={sourceOptions}
                 />
               ))}
             </ul>
@@ -154,11 +169,35 @@ export default async function MemoryPage({
         <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-5 max-w-[640px]">
           One sentence per row. A fact with no source and no statement from you is a question, not a fact.
         </p>
-        <MemoryForm
-          brandId={brand.id}
-          sources={sources.map((source) => ({ id: source.id, label: sourceLabel(source) }))}
-        />
+        <MemoryForm brandId={brand.id} sources={sourceOptions} />
       </section>
+
+      {!query && superseded.length > 0 ? (
+        <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+          <h2 className="text-heading-6 mb-1">History</h2>
+          <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-4 max-w-[640px]">
+            Old rows kept after an edit. They do not appear in search, plans or drafts.
+          </p>
+          <ul className="space-y-3">
+            {superseded.map((memory) => (
+              <li key={memory.id} className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={kindTone[memory.kind] ?? 'badge badge-gray-light'}>{memory.kind}</span>
+                  <span className="badge badge-gray-light">superseded</span>
+                </div>
+                <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mt-2 line-through">
+                  {memory.content}
+                </p>
+                {memory.superseded_by ? (
+                  <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mt-2">
+                    Replaced by: {contentById.get(memory.superseded_by) ?? 'a newer row'}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

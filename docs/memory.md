@@ -38,7 +38,7 @@ Persona must remember the person across weeks and across runs. Memory is data, n
 
 1. A fact with no source and no person statement is not a fact. It is a question in the profile view.
 2. The agent may write `lesson` and `interaction` rows alone. It may write `fact`, `preference`, `boundary` and `opinion` only from something the person said or a source.
-3. A change never deletes history. It sets `superseded` and points to the new row.
+3. A change never deletes history. An edit writes a new row, sets the old row to `superseded` and points to the new row. The History list on the memory page shows the old rows.
 4. Chat instructions become memory rows. "Focus on AI engineering this month" writes a preference and a strategy note, then changes the plan.
 5. Memory is per brand. A row without `brand_id` is a bug.
 

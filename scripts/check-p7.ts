@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { buildBrandContext } from '../src/lib/agent/context';
 import { buildDraftFromRows, buildDraftWithModel, checkDraft } from '../src/lib/agent/draft';
-import { searchMemory } from '../src/lib/agent/memory';
+import { searchMemory, supersede } from '../src/lib/agent/memory';
 import type { Db } from '../src/lib/supabase/db';
 
 const env: Record<string, string> = {};
@@ -24,6 +24,7 @@ const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY ??
 const brandId = '72509da4-7dea-4b23-ab5e-a84004c61bd4';
 const phrase = 'Persona remembers the zebra crossing lesson from the beta week';
 let memoryId: string | null = null;
+let newMemoryId: string | null = null;
 
 async function main() {
 try {
@@ -95,6 +96,24 @@ try {
     console.log('fallback: no saved row to copy.');
   }
 
+  // Edit must write a new row and keep the old row as superseded.
+  const edited = await supersede(db, brandId, memoryId, {
+    kind: 'lesson',
+    content: 'Persona remembers the zebra crossing lesson from the beta week, edited.',
+    topics: ['ai engineering', 'persona'],
+    confidence: 'stated',
+  });
+  if (!edited.item) {
+    throw new Error(edited.error ?? 'Supersede failed.');
+  }
+  newMemoryId = edited.item.id;
+  const { data: oldRow } = await db.from('memory_items').select('status, superseded_by').eq('id', memoryId).maybeSingle();
+  const foundOld = await searchMemory(db, brandId, 'zebra crossing lesson');
+  const foundNew = await searchMemory(db, brandId, 'edited');
+  console.log(
+    `edit: old status=${oldRow?.status}, points to new=${oldRow?.superseded_by === newMemoryId}; old row in search=${foundOld.some((item) => item.id === memoryId)}; new row in search=${foundNew.some((item) => item.id === newMemoryId)}`,
+  );
+
   // The number check must fail on an unsourced figure.
   const failing = checkDraft({
     body: 'We grew revenue by 412 percent in one week.',
@@ -105,9 +124,10 @@ try {
   });
   console.log(`synthetic check: ${failing.map((check) => `${check.id}=${check.ok}`).join(' ')}`);
 } finally {
-  if (memoryId) {
-    const { error } = await db.from('memory_items').delete().eq('id', memoryId);
-    console.log(error ? `cleanup failed: ${error.message}` : `removed temporary memory ${memoryId}.`);
+  if (memoryId || newMemoryId) {
+    const ids = [memoryId, newMemoryId].filter(Boolean) as string[];
+    const { error } = await db.from('memory_items').delete().in('id', ids);
+    console.log(error ? `cleanup failed: ${error.message}` : `removed temporary memory ${ids.length} row(s).`);
   }
 }
 }

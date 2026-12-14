@@ -13,7 +13,7 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | 1.5 | Claims with a source, accept and reject | Done | An accepted claim needs a source |
 | 1.6 | Memory rows with full-text search | Done | A search for a phrase returns the saved fact |
 | 1.7 | Context builder with five purposes | Done | Plan, draft, reply, report and chat each get their own context |
-| 1.8 | Memory UI with source and history | Done | A person can see, add and remove a memory row |
+| 1.8 | Memory UI with source and history | Done | A person can see, add, edit and remove a memory row; an edited row keeps the old one as superseded |
 | 1.9 | Password reset mail | Blocked (Resend) | A reset link arrives and works |
 
 ## 2. Strategy and direction

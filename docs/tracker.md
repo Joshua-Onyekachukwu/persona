@@ -9,7 +9,7 @@ The one page to read before you work, and to update after you work. Any agent or
 | Landing site | Live, honest copy, portrait FAQ art | — | — |
 | Auth and brands | Working, RLS tested | — | — |
 | Profile and claims | Working | — | — |
-| Memory (P7) | Rows, full-text search, UI, context builder, 0004 applied | — | — |
+| Memory (P7) | Rows, full-text search, UI, edit as supersede, history list, context builder, 0004 applied | — | — |
 | Strategy and goals | Working | Strategy version history | — |
 | Weekly plan | Rule plan works, model path wired | Rebuild reads the new pillars | OpenRouter credits |
 | Content and approval | Model drafts with checks, row fallback, citations | — | Free model daily limit |
@@ -104,6 +104,8 @@ Run `node scripts/apply-migration.mjs <file>`. The direct database host is IPv6 
 | `0006_draft_source_rows.sql` | `draft_source` allows `rows` | 2026-12-13 |
 | `0007_agent_changes.sql` | Chat instruction and diff | 2026-12-13 |
 
+No new migration for memory edit. `superseded_by` is from `0004`.
+
 ## Checks that ran
 
 | Check | Command | Result |
@@ -121,6 +123,7 @@ Screenshots: `.preview/p7-memory.png`, `.preview/p8-research.png`, `.preview/p12
 
 | Date | Change |
 | --- | --- |
+| 2026-12-14 | Memory edit: a new row replaces the old one; the old row stays as superseded with a link and shows in History |
 | 2026-12-13 | P12 chat: instruction, memory or pillar write, diff, thread |
 | 2026-12-13 | P8 research: Tavily search, cache, people shortlist |
 | 2026-12-13 | P7 memory: search, UI, context builder, model draft with checks and a row fallback |
