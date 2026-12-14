@@ -11,9 +11,9 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | 1.3 | Profile summary and voice notes | Done | The summary saves and reloads |
 | 1.4 | Sources with links | Done | A source keeps its URL and title |
 | 1.5 | Claims with a source, accept and reject | Done | An accepted claim needs a source |
-| 1.6 | Memory rows with full-text search | Next | A search for a phrase returns the saved fact |
-| 1.7 | Context builder with five purposes | Next | Plan, draft, reply, report and chat each get their own context |
-| 1.8 | Memory UI with source and history | Next | A person can see, edit and remove a memory row |
+| 1.6 | Memory rows with full-text search | Done | A search for a phrase returns the saved fact |
+| 1.7 | Context builder with five purposes | Done | Plan, draft, reply, report and chat each get their own context |
+| 1.8 | Memory UI with source and history | Done | A person can see, add and remove a memory row |
 | 1.9 | Password reset mail | Blocked (Resend) | A reset link arrives and works |
 
 ## 2. Strategy and direction
@@ -25,7 +25,7 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | 2.3 | Audience segments with keywords | Done | The plan names the audience |
 | 2.4 | Strategy versioning and change history | Next | A change keeps the old version |
 | 2.5 | Monthly strategy check | Next | A report recommends one change or says keep going |
-| 2.6 | Chat instruction becomes a change | Next | The diff is shown, then the next plan uses it |
+| 2.6 | Chat instruction becomes a change | Done | The diff is shown, then the next plan uses it |
 
 ## 3. Planning and content
 
@@ -33,8 +33,8 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | --- | --- | --- | --- |
 | 3.1 | Weekly plan from saved rows | Done | Tasks with a reason, platform and date |
 | 3.2 | Approve or skip a task | Done | Status changes and stays |
-| 3.3 | Model-written briefs and drafts | Next | A draft uses memory and cites the claim |
-| 3.4 | Draft checks: length, facts, topics, duplicate | Next | A blocked draft cannot reach approval |
+| 3.3 | Model-written briefs and drafts | Done (model limited) | A draft uses memory and cites the claim |
+| 3.4 | Draft checks: length, facts, topics, duplicate | Done | A blocked draft cannot reach approval |
 | 3.5 | Plan learns from last week | Next | A rejected topic does not return |
 | 3.6 | Calendar and due publishing | Next | A due draft publishes or asks on time |
 | 3.7 | Draft from a task with versions | Done | Each save raises the version |
@@ -45,9 +45,9 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
-| 4.1 | Tavily search and extract with cache | Next | A search returns sources with a date |
+| 4.1 | Tavily search and extract with cache | Done | A search returns sources, cached for a day |
 | 4.2 | Topic watch per pillar | Next | One query per pillar per day |
-| 4.3 | People discovery with a reason and source | Next | Three useful people, each with an openable link |
+| 4.3 | People discovery with a reason and source | Done | Eight people saved, each with an openable link |
 | 4.4 | Shortlist with stage and next step | Next | A saved person has a stage and a next step |
 | 4.5 | Outreach drafts | Next | A message draft waits for approval |
 | 4.6 | Follow-up due list | Next | People with no touch in 10 days appear |
@@ -118,12 +118,12 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 
 1. Sign up, brand, connected account. **Sign up and brand done. Account blocked.**
 2. Strategy and a weekly plan with a reason per task. **Done from saved rows.**
-3. Research returns real sources. **Key is live; the feature is next.**
-4. A model-written draft passes the checks. **Next.**
+3. Research returns real sources. **Done.**
+4. A model-written draft passes the checks. **Path built; the free model is rate-limited.**
 5. One draft published through the API, or handed off. **Handoff done. API blocked.**
 6. A rejection changes the next plan. **Next.**
 7. Weekly review page and mail. **Next.**
-8. A chat message changes the topic focus. **Next.**
+8. A chat message changes the topic focus. **Done.**
 9. Pause stops the next run without losing work. **Next.**
 10. Every public action traces to a permission and a decision. **Half done: decisions yes, permissions next.**
 

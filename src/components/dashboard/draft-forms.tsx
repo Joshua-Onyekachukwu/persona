@@ -1,6 +1,11 @@
 'use client';
 
-import { createDraft, saveDraft, type DraftState } from '@/app/(app)/dashboard/brands/[id]/content/actions';
+import {
+  createDraft,
+  generateDraft,
+  saveDraft,
+  type DraftState,
+} from '@/app/(app)/dashboard/brands/[id]/content/actions';
 import { useActionState, useState } from 'react';
 
 const initialState: DraftState = {};
@@ -80,6 +85,34 @@ export function DraftComposer({
       <button type="submit" disabled={pending} className="btn btn-primary btn-md disabled:opacity-60">
         <span>{pending ? 'Saving…' : 'Save draft'}</span>
       </button>
+    </form>
+  );
+}
+
+export function GenerateDraftForm({
+  brandId,
+  planTaskId,
+  platform,
+}: {
+  brandId: string;
+  planTaskId?: string;
+  platform: 'x' | 'linkedin';
+}) {
+  const [state, formAction, pending] = useActionState(generateDraft, initialState);
+
+  return (
+    <form action={formAction} className="space-y-3">
+      <input type="hidden" name="brandId" value={brandId} />
+      {planTaskId ? <input type="hidden" name="planTaskId" value={planTaskId} /> : null}
+      <input type="hidden" name="platform" value={platform} />
+      <button type="submit" disabled={pending} className="btn btn-primary btn-md dark:hover:btn-white disabled:opacity-60">
+        <span>{pending ? 'Writing…' : 'Draft with the agent'}</span>
+      </button>
+      <p className="text-tagline-3 text-secondary/50 dark:text-accent/50">
+        The agent reads your memory, boundaries and accepted facts. It cites the rows it used. A failed call writes
+        nothing.
+      </p>
+      <Feedback state={state} />
     </form>
   );
 }

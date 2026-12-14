@@ -44,7 +44,7 @@ Persona must remember the person across weeks and across runs. Memory is data, n
 
 ## Retrieval
 
-The context builder is one server function, `buildBrandContext(brandId, purpose)`.
+The context builder is one server function, `buildBrandContext(brandId, purpose)`, in `src/lib/agent/context.ts`. Search and writes are in `src/lib/agent/memory.ts`. The page is `/dashboard/brands/[id]/memory`.
 
 | Purpose | What it loads |
 | --- | --- |

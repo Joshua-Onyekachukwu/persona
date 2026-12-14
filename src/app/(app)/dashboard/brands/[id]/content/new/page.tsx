@@ -1,4 +1,4 @@
-import { DraftComposer } from '@/components/dashboard/draft-forms';
+import { DraftComposer, GenerateDraftForm } from '@/components/dashboard/draft-forms';
 import { createClient } from '@/lib/supabase/server';
 import type { Brand } from '@/lib/types';
 import { generateMetadata } from '@/utils/generateMetaData';
@@ -69,6 +69,9 @@ export default async function NewDraftPage({
           {task.reason ? (
             <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mt-2">Why: {task.reason}</p>
           ) : null}
+          <div className="mt-5">
+            <GenerateDraftForm brandId={brand.id} planTaskId={task.id} platform={platform} />
+          </div>
         </section>
       ) : null}
 

@@ -19,6 +19,12 @@ const sections: BrandSection[] = [
     href: 'profile',
   },
   {
+    title: 'Memory',
+    body: 'Preferences, boundaries, lessons and facts. Every plan and draft reads them, and you can search or remove any row.',
+    action: 'Open memory',
+    href: 'memory',
+  },
+  {
     title: 'Strategy',
     body: 'Set one goal, two audience segments and the cadence you can keep.',
     action: 'Open strategy',
@@ -35,6 +41,18 @@ const sections: BrandSection[] = [
     body: 'Drafts, versions and the approval record. Approved text becomes a post or a manual handoff.',
     action: 'Open content',
     href: 'content',
+  },
+  {
+    title: 'Chat',
+    body: 'Tell the agent what to change in plain words. It writes the row and shows you the diff.',
+    action: 'Open chat',
+    href: 'chat',
+  },
+  {
+    title: 'Research',
+    body: 'Search a topic, keep the sources, and save the people who already talk about it. Nothing is sent to them.',
+    action: 'Open research',
+    href: 'research',
   },
   {
     title: 'Activity',

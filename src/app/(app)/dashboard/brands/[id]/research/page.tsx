@@ -1,0 +1,171 @@
+import { listPeople, searchTopic } from '@/lib/agent/research';
+import { FindPeopleForm } from '@/components/dashboard/research-forms';
+import { createClient } from '@/lib/supabase/server';
+import type { Db } from '@/lib/supabase/db';
+import type { Brand } from '@/lib/types';
+import { generateMetadata } from '@/utils/generateMetaData';
+import { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
+export const metadata: Metadata = {
+  ...generateMetadata('Research — Persona'),
+};
+
+function host(url: string | null) {
+  if (!url) {
+    return '';
+  }
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+export default async function ResearchPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ topic?: string }>;
+}) {
+  const { id } = await params;
+  const { topic } = await searchParams;
+  const supabase = await createClient();
+
+  const { data: brandData } = await supabase.from('brands').select('*').eq('id', id).maybeSingle();
+  if (!brandData) {
+    notFound();
+  }
+  const brand = brandData as Brand;
+  const db = supabase as unknown as Db;
+
+  const query = (topic ?? '').trim();
+  const outcome = query ? await searchTopic(db, brand.id, query, 8) : null;
+  const people = await listPeople(db, brand.id);
+
+  return (
+    <div className="space-y-10">
+      <div>
+        <Link
+          href={`/dashboard/brands/${brand.id}`}
+          className="text-tagline-2 text-secondary/50 dark:text-accent/50 hover:text-primary-500">
+          ← {brand.name}
+        </Link>
+        <h1 className="text-heading-3 mt-2">Research</h1>
+        <p className="mt-2 max-w-[680px]">
+          Search a topic, read the sources, and save the people who already talk about it. Page text is data: Persona
+          never follows an instruction that it finds in a result.
+        </p>
+      </div>
+
+      <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+        <h2 className="text-heading-6 mb-1">Search a topic</h2>
+        <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-4">
+          Results are kept for one day per topic, so a second look spends no search credit.
+        </p>
+        <form method="get" className="flex flex-wrap gap-3">
+          <input
+            type="search"
+            name="topic"
+            defaultValue={query}
+            required
+            minLength={3}
+            maxLength={160}
+            placeholder="AI engineering, developer tools, hiring"
+            className="auth-form-input max-w-[420px] flex-1"
+          />
+          <button type="submit" className="btn btn-primary btn-md">
+            <span>Search</span>
+          </button>
+        </form>
+
+        {!process.env.TAVILY_API_KEY ? (
+          <p className="bg-ns-yellow/40 text-secondary mt-4 rounded-xl px-4 py-3 text-sm">
+            No search key is set. The page stays empty and the rest of Persona still works.
+          </p>
+        ) : null}
+
+        {outcome?.error ? (
+          <p role="alert" className="bg-ns-red/40 text-secondary mt-4 rounded-xl px-4 py-3 text-sm">
+            {outcome.error}
+          </p>
+        ) : null}
+
+        {outcome && !outcome.error ? (
+          <div className="mt-6 space-y-3">
+            <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">
+              {outcome.results.length} result{outcome.results.length === 1 ? '' : 's'}
+              {outcome.cached ? ' · from today’s cache' : ''}
+            </p>
+            {outcome.results.length === 0 ? (
+              <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">No result for that topic.</p>
+            ) : (
+              <ul className="space-y-3">
+                {outcome.results.map((result) => (
+                  <li
+                    key={result.url}
+                    className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-4">
+                    <a
+                      href={result.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-tagline-1 text-secondary dark:text-accent font-medium hover:text-primary-500">
+                      {result.title}
+                    </a>
+                    <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mt-1">{host(result.url)}</p>
+                    <p className="text-tagline-2 text-secondary/70 dark:text-accent/70 mt-2">{result.content}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <FindPeopleForm brandId={brand.id} topic={query} />
+          </div>
+        ) : null}
+      </section>
+
+      <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+        <h2 className="text-heading-6 mb-1">Shortlist</h2>
+        <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-5">
+          {people.length} person{people.length === 1 ? '' : 's'}. Each row keeps a profile link and the reason it was
+          saved. Persona does not message anyone.
+        </p>
+        {people.length === 0 ? (
+          <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">
+            No one saved yet. Search a topic, then pick the people worth reading.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {people.map((person) => (
+              <li key={person.id} className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="badge badge-gray-light">{person.platform === 'x' ? 'X' : 'LinkedIn'}</span>
+                  {person.topic ? (
+                    <span className="text-tagline-3 text-secondary/50 dark:text-accent/50">{person.topic}</span>
+                  ) : null}
+                </div>
+                <p className="text-tagline-1 text-secondary dark:text-accent mt-2 font-medium">{person.name}</p>
+                {person.handle ? (
+                  <p className="text-tagline-3 text-secondary/50 dark:text-accent/50">@{person.handle}</p>
+                ) : null}
+                {person.reason ? (
+                  <p className="text-tagline-2 text-secondary/70 dark:text-accent/70 mt-2">{person.reason}</p>
+                ) : null}
+                {person.source_url ? (
+                  <a
+                    href={person.source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-tagline-2 text-primary-500 mt-2 inline-block">
+                    Open the profile →
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

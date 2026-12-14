@@ -4,6 +4,7 @@ import {
   requestApproval,
 } from '@/app/(app)/dashboard/brands/[id]/content/actions';
 import { CopyDraftButton, DraftEditor } from '@/components/dashboard/draft-forms';
+import type { DraftCheck, DraftRef } from '@/lib/agent/draft';
 import { createClient } from '@/lib/supabase/server';
 import type { Brand } from '@/lib/types';
 import { generateMetadata } from '@/utils/generateMetaData';
@@ -22,6 +23,9 @@ type Content = {
   status: string;
   version: number;
   plan_task_id: string | null;
+  draft_source: string | null;
+  context_refs: DraftRef[] | null;
+  draft_checks: DraftCheck[] | null;
   created_at: string;
 };
 
@@ -73,6 +77,9 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
   const platformLabel = content.platform === 'x' ? 'X' : 'LinkedIn';
   const limit = content.platform === 'x' ? 280 : 3000;
   const overLimit = content.body.length > limit;
+  const checks = (content.draft_checks ?? []) as DraftCheck[];
+  const refs = (content.context_refs ?? []) as DraftRef[];
+  const failedChecks = checks.filter((check) => !check.ok);
 
   return (
     <div className="space-y-8">
@@ -111,9 +118,72 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
         </p>
       ) : null}
 
+      {checks.length > 0 || refs.length > 0 ? (
+        <section className="grid gap-6 lg:grid-cols-2">
+          {checks.length > 0 ? (
+            <div className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+              <h2 className="text-heading-6 mb-1">Checks</h2>
+              <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mb-4">
+                {failedChecks.length === 0
+                  ? 'Every check passes.'
+                  : `${failedChecks.length} check${failedChecks.length === 1 ? '' : 's'} failed.`}
+              </p>
+              <ul className="space-y-3">
+                {checks.map((check) => (
+                  <li key={check.id} className="flex items-start gap-3">
+                    <span
+                      className={
+                        check.ok
+                          ? 'bg-ns-green text-secondary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-xs'
+                          : 'bg-ns-red text-secondary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-xs'
+                      }>
+                      {check.ok ? '✓' : '!'}
+                    </span>
+                    <span>
+                      <span className="text-tagline-2 text-secondary dark:text-accent block font-medium">
+                        {check.label}
+                      </span>
+                      <span className="text-tagline-3 text-secondary/60 dark:text-accent/60">{check.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {refs.length > 0 ? (
+            <div className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+              <h2 className="text-heading-6 mb-1">Where the text comes from</h2>
+              <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mb-4">
+                The rows the agent cited. Open Memory or Profile to change them.
+              </p>
+              <ul className="space-y-3">
+                {refs.map((ref) => (
+                  <li key={`${ref.type}-${ref.id}`} className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-3">
+                    <span className="badge badge-gray-light">{ref.type === 'claim' ? 'Accepted fact' : 'Memory'}</span>
+                    <p className="text-tagline-2 text-secondary dark:text-accent mt-2">{ref.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
-          <h2 className="text-heading-6 mb-4">The text</h2>
+          <h2 className="text-heading-6 mb-2">The text</h2>
+          {content.draft_source === 'model' ? (
+            <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mb-4">
+              Written by the agent from your saved rows. Edit it freely; the checks run again when you save.
+            </p>
+          ) : null}
+          {content.draft_source === 'rows' ? (
+            <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mb-4">
+              A starting draft, copied from one saved row because the model was not available. Add your own words
+              before you send it.
+            </p>
+          ) : null}
           {content.status === 'draft' ? (
             <DraftEditor brandId={brand.id} contentId={content.id} body={content.body} version={content.version} />
           ) : (
@@ -134,9 +204,17 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
             <form action={requestApproval}>
               <input type="hidden" name="brandId" value={brand.id} />
               <input type="hidden" name="contentId" value={content.id} />
-              <button type="submit" className="btn btn-primary btn-md dark:hover:btn-white">
+              <button
+                type="submit"
+                disabled={failedChecks.length > 0}
+                className="btn btn-primary btn-md dark:hover:btn-white disabled:opacity-50">
                 <span>Send for approval</span>
               </button>
+              {failedChecks.length > 0 ? (
+                <p className="text-tagline-3 text-secondary/60 dark:text-accent/60 mt-2">
+                  Fix the failed checks first. Persona holds the draft until they pass.
+                </p>
+              ) : null}
             </form>
           ) : null}
 

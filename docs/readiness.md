@@ -10,13 +10,14 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | Can a person sign up and log in? | Yes. Tested in the browser against the live Supabase project. |
 | Can a person create a brand and finish a profile? | Yes. Brand create, profile save, source add, claim add and claim accept tested. |
 | Can a person set a strategy? | Yes. Positioning, cadence, goals, audiences and the policy save to the database. |
-| Can the agent plan and write? | Partly. A weekly plan is built from saved facts. Model briefs and drafts are next; the OpenRouter key is valid but the account has no credits. |
+| Can the agent plan and write? | Yes, with a limit. A weekly plan is built from saved facts. The draft path reads memory, cites its rows and runs five checks. The free model hit its 50-a-day limit on 2026-12-13, so the row fallback wrote the last draft. |
 | Can a draft go through approval to handoff? | Yes. Draft, send for approval, approve or reject, copy, mark handed off. Tested against the live database. |
 | Can a person see what happened? | Yes. `/activity` lists runs, requests, decisions, handoffs and audit rows, newest first, with time and result. |
 | Can it publish? | No. No X or LinkedIn app is registered. Draft and handoff only. |
 | Can it run in the background? | On a local dev worker. Trigger.dev is installed and `persona-check` ran twice. No production deploy yet. |
-| Can it research? | Yes at the provider level. The Tavily key works and a live search returned results. No product screen uses it yet. |
-| Can it act on its own? | Not yet. One mode exists in data; the permission gate is the next phase. |
+| Can it research? | Yes. A topic search returns sources, a second call reads the day cache, and a people search saved 8 profiles with a link and a reason. |
+| Can a person redirect it in words? | Yes, for a clear set: focus, boundary, preference and goal. The change and its diff are saved. |
+| Can it act on its own? | Not yet. One mode exists in data; the permission gate is a later phase. |
 | Is there fake data in the product? | No. Preview panels are labelled as example data. |
 
 ## By phase
@@ -30,12 +31,12 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 | P4 Strategy | Done | Saved per brand, no model call yet |
 | P5 Planning and content | Done | Plan, draft, approval, handoff |
 | P6 Activity | Done | One list, newest first |
-| P7 Learning | Next | Memory search, context builder, model drafts |
-| P8 Research | Next | Tavily key live; provider next |
+| P7 Learning | Done | Memory search, context builder, model drafts, checks |
+| P8 Research | Done | Tavily search, cache, people shortlist; topic watch next |
 | P9 Accounts | Blocked | X and LinkedIn apps, owner action |
 | P10 Durable runs | Started | Dev worker runs `persona-check`; the real jobs are next |
 | P11 Autonomy engine | Needs P9 and P10 | Permission model is specified |
-| P12 Chat control | Next | One thread per brand |
+| P12 Chat control | Done | One thread per brand; instruction writes a row and shows the diff |
 | P13 Reviews | Needs P10 and Resend | Daily line and weekly review |
 | P14 Launch hardening | Partly blocked | Sentry and PostHog keys |
 
@@ -60,10 +61,15 @@ Checked on 2026-12-12 against the repository, the live site and the database.
 - Page sections reveal on scroll with one shared observer; the first screen uses CSS only.
 - The FAQ image is portrait (340 × 453) beside the questions in a 1040px row; checked at 1440.
 - Node 24.15.0, Next 16.5.1, React 19.
+- Memory search found a saved phrase (`zebra crossing lesson`) in the real database.
+- The draft fallback cited its memory row and passed every check; an unsourced number failed the numbers check.
+- A live research run returned 8 sources, a second call read the cache, and 8 people were saved with a source and a reason.
+- "Focus on RAG evaluations this month" added a pillar, and the plan builder produced a task on it.
+- The memory, research and chat pages rendered in the browser at 1440.
 
 ## Not verified
 
-- No model call ran through the app. The account has no credits; a free model only proves the path.
+- No model call ran through the app on 2026-12-13. The free model returned 429 (50-a-day limit), so only the row fallback ran. The model path itself was proven on 2026-12-12.
 - No platform call ran. No app exists.
 - No background job ran.
 - No automated test suite exists.

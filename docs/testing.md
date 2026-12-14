@@ -56,11 +56,22 @@ Run this after every migration that touches a policy.
 
 The 12 in `agent-behaviour.md` are run against a test brand before a beta. Each result is written in `readiness.md` with the date.
 
+## Phase checks that ran (2026-12-13)
+
+| Phase | Command | Result |
+| --- | --- | --- |
+| P7 | `npx tsx scripts/check-p7.ts` | Phrase found by search; fallback draft cited the row and passed every check; an unsourced number failed |
+| P8 | `npx tsx scripts/check-p8.ts` | 8 sources; second call cached; 8 people with a source and a reason |
+| P12 | `npx tsx scripts/check-p12.ts <brandId> "RAG evaluations"` | Pillar added; next plan used it; diff saved |
+
+The scripts create and remove their own rows. The browser check used a test account that was removed after the run.
+
 ## What is not tested yet
 
 - Real publishing, because no platform app exists.
-- Background runs, because no Trigger.dev key exists.
-- Model output quality, because the account has no credits. A free model can be used to prove the path, not the quality.
+- Background runs, because no production Trigger.dev key exists.
+- Model output quality, because the free model hit its daily limit on 2026-12-13. The path was proven on 2026-12-12; quality needs credits.
+- The chat parser only reads a clear set of instructions. A free sentence with no keyword returns a short guide, not a change.
 - Load, mobile devices, and a long-running memory set.
 
 ## Rule

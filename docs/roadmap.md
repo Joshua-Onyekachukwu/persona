@@ -11,12 +11,12 @@ Phases from the current build to an autonomous brand manager. Each phase ends wi
 | P4 | Strategy | Goals, audiences, positioning, cadence | Done |
 | P5 | Planning and content | Weekly plan, draft, approval, handoff | Done |
 | P6 | Activity | Every run, decision and handoff in one list | Done |
-| P7 | Learning | Memory search, context builder, model drafts | Next |
-| P8 | Research | Tavily search, topic watch, people discovery | Next |
+| P7 | Learning | Memory search, context builder, model drafts | Done |
+| P8 | Research | Tavily search, topic watch, people discovery | Done (topic watch next) |
 | P9 | Accounts | X and LinkedIn OAuth, encrypted tokens, reconnect | Blocked on apps |
 | P10 | Durable runs | Trigger.dev queue, retries, budgets, pause | Blocked on key |
 | P11 | Autonomy engine | Permission model, automatic actions inside limits | Needs P9, P10 |
-| P12 | Chat control | One thread per brand, instruction becomes change | Next |
+| P12 | Chat control | One thread per brand, instruction becomes change | Done |
 | P13 | Reviews | Daily line, weekly review, mail, plan proposal | Needs P10 |
 | P14 | Launch hardening | Sentry, PostHog, settings, legal, backups, domain | Partly blocked |
 

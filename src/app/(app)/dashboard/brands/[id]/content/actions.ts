@@ -1,7 +1,17 @@
 'use server';
 
+import { buildBrandContext } from '@/lib/agent/context';
+import {
+  buildDraftFromRows,
+  buildDraftWithModel,
+  checkDraft,
+  loadRecentBodies,
+  type DraftCheck,
+  type DraftRef,
+} from '@/lib/agent/draft';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import type { Db } from '@/lib/supabase/db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -61,6 +71,20 @@ export async function createDraft(_prev: DraftState, formData: FormData): Promis
     return { error: 'Brand not found.' };
   }
 
+  // A person's own draft is checked too, but it does not need a citation.
+  const db = supabase as unknown as Db;
+  const context = await buildBrandContext(db, parsed.data.brandId, 'draft');
+  const checks = context
+    ? checkDraft({
+        body: parsed.data.body,
+        platform: parsed.data.platform,
+        refs: [],
+        context,
+        previousBodies: await loadRecentBodies(db, parsed.data.brandId),
+        requireCitations: false,
+      })
+    : [];
+
   const { data: draft, error } = await supabase
     .from('content_items')
     .insert({
@@ -70,6 +94,8 @@ export async function createDraft(_prev: DraftState, formData: FormData): Promis
       body: parsed.data.body,
       status: 'draft',
       plan_task_id: parsed.data.planTaskId ?? null,
+      draft_source: 'person',
+      draft_checks: checks,
     })
     .select('id')
     .single();
@@ -94,6 +120,14 @@ export async function saveDraft(_prev: DraftState, formData: FormData): Promise<
   }
 
   const supabase = await createClient();
+  const db = supabase as unknown as Db;
+  const { data: existing } = await supabase
+    .from('content_items')
+    .select('platform, context_refs, draft_source')
+    .eq('id', contentId)
+    .eq('brand_id', brandId)
+    .maybeSingle();
+
   const { error } = await supabase
     .from('content_items')
     .update({ body, version: Number(formData.get('version') ?? 1) + 1 })
@@ -104,8 +138,108 @@ export async function saveDraft(_prev: DraftState, formData: FormData): Promise<
     return { error: error.message };
   }
 
+  // The text changed, so the checks run again. The stored result is what the
+  // approval step reads.
+  const platform = existing?.platform === 'x' ? 'x' : 'linkedin';
+  const context = await buildBrandContext(db, brandId, 'draft');
+  if (context) {
+    const refs = ((existing?.context_refs ?? []) as DraftRef[]).filter(
+      (ref) => ref && (ref.type === 'memory' || ref.type === 'claim') && typeof ref.id === 'string',
+    );
+    const checks = checkDraft({
+      body,
+      platform,
+      refs,
+      context,
+      previousBodies: await loadRecentBodies(db, brandId),
+      requireCitations: existing?.draft_source !== 'person',
+    });
+    await supabase.from('content_items').update({ draft_checks: checks }).eq('id', contentId).eq('brand_id', brandId);
+  }
+
   revalidatePath(draftPath(brandId, contentId));
   return { message: 'Draft saved.' };
+}
+
+// Writes one draft from the saved context. A failed model call returns an
+// error and the person keeps the composer; no filler text is written.
+export async function generateDraft(_prev: DraftState, formData: FormData): Promise<DraftState> {
+  const brandId = text(formData, 'brandId');
+  const planTaskId = text(formData, 'planTaskId') || undefined;
+  const platform: 'x' | 'linkedin' = text(formData, 'platform') === 'x' ? 'x' : 'linkedin';
+  if (!brandId) {
+    return { error: 'Brand is missing.' };
+  }
+
+  const supabase = await createClient();
+  const db = supabase as unknown as Db;
+  const { data: brand } = await supabase.from('brands').select('id').eq('id', brandId).maybeSingle();
+  if (!brand) {
+    return { error: 'Brand not found.' };
+  }
+
+  const { data: task } = planTaskId
+    ? await supabase
+        .from('plan_tasks')
+        .select('id, title, brief, platform')
+        .eq('id', planTaskId)
+        .eq('brand_id', brandId)
+        .maybeSingle()
+    : { data: null };
+
+  const taskTitle = (task?.title as string | undefined) ?? 'Write one post from the saved facts';
+  const taskBrief = (task?.brief as string | undefined) ?? taskTitle;
+
+  const context = await buildBrandContext(db, brandId, 'draft', {
+    topic: taskTitle,
+    taskBrief,
+    platform,
+  });
+  if (!context) {
+    return { error: 'Could not load the brand context.' };
+  }
+
+  const input = {
+    taskTitle,
+    taskBrief,
+    platform,
+    previousBodies: await loadRecentBodies(db, brandId),
+  };
+  const generated = (await buildDraftWithModel(context, input)) ?? buildDraftFromRows(context, input);
+
+  if (!generated) {
+    return { error: 'There is no saved fact to draft from yet. Add a claim or a memory row, or write the draft yourself.' };
+  }
+
+  const { data: draft, error } = await supabase
+    .from('content_items')
+    .insert({
+      brand_id: brandId,
+      platform,
+      kind: 'post',
+      body: generated.body,
+      status: 'draft',
+      plan_task_id: planTaskId ?? null,
+      draft_source: generated.source,
+      context_refs: generated.refs,
+      draft_checks: generated.checks,
+    })
+    .select('id')
+    .single();
+
+  if (error || !draft) {
+    return { error: error?.message ?? 'Could not save the draft.' };
+  }
+
+  await logAudit({
+    brand_id: brandId,
+    action: 'draft_generated',
+    target: draft.id as string,
+    metadata: { refs: generated.refs.length, failedChecks: generated.checks.filter((check: DraftCheck) => !check.ok).length },
+  });
+
+  revalidatePath(listPath(brandId));
+  redirect(draftPath(brandId, draft.id as string));
 }
 
 export async function requestApproval(formData: FormData): Promise<void> {
@@ -118,12 +252,18 @@ export async function requestApproval(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: draft } = await supabase
     .from('content_items')
-    .select('id, body, platform, status')
+    .select('id, body, platform, status, draft_checks')
     .eq('id', contentId)
     .eq('brand_id', brandId)
     .maybeSingle();
 
   if (!draft || draft.status === 'approved' || draft.status === 'handoff') {
+    return;
+  }
+
+  // A failed check holds the draft. The person fixes the text first.
+  const failed = ((draft.draft_checks ?? []) as DraftCheck[]).filter((check) => !check.ok);
+  if (failed.length > 0) {
     return;
   }
 

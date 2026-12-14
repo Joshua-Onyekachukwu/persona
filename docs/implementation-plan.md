@@ -2,7 +2,7 @@
 
 What is built, what comes next, and how each step is checked. Read this with `roadmap.md` for the order, `autonomy.md` for the permission rules and `access-checklist.md` for the keys.
 
-Status: this plan is revised for the autonomous vision and is **waiting for review**. No phase below has started.
+Status: P7, P8 and P12 are built and checked. P9, P10, P11, P13 and P14 wait on keys, platform apps or both.
 
 ## Built and verified
 
@@ -16,6 +16,11 @@ Status: this plan is revised for the autonomous vision and is **waiting for revi
 | Planning | `lib/agent/plan.ts`, `.../plan` | Plan from saved rows, task approve and skip saved |
 | Content | `.../content` | Draft, version, approval, decision, copy, handoff |
 | Activity | `.../activity` | Plan runs, requests, decisions, handoffs and audit rows, newest first |
+| Memory | `lib/agent/memory.ts`, `.../memory` | Search found a saved phrase; remove works |
+| Context | `lib/agent/context.ts` | Plan and draft prompts carry boundaries, goals and claims |
+| Model draft | `lib/agent/draft.ts` | Checks block an unsourced number and a repeat |
+| Research | `lib/agent/research.ts`, `.../research` | 8 people saved with a source and a reason |
+| Chat | `lib/agent/chat.ts`, `.../chat` | "Focus on RAG evaluations" added a pillar and the next plan used it |
 
 ## Next phases
 
@@ -27,11 +32,11 @@ Goal: the agent remembers, and a draft comes from memory.
 - `src/lib/agent/context.ts`: `buildBrandContext(brandId, purpose)` with the five purposes in `memory.md`.
 - `src/lib/agent/memory.ts`: `remember`, `searchMemory`, `supersede`.
 - UI: memory list and search on the brand page, with the source of each row.
-- Draft path: `src/lib/agent/draft.ts` with a fixed JSON schema, 45s timeout, one retry, rule fallback.
+- Draft path: `src/lib/agent/draft.ts` with a fixed JSON schema, 60s timeout, one retry, and a row fallback when the model is off.
 - `checkDraft`: length per platform, facts trace to a claim, topics inside the list, no duplicate in 14 days.
 - Check: a saved phrase is found by search, and a draft uses a memory row and shows the citation.
 
-### P8 Research — Tavily topics and people
+### P8 Research — Tavily topics and people (built; topic watch next)
 
 Goal: the agent finds real topics, conversations and people.
 
@@ -73,7 +78,7 @@ Goal: the saved permission decides, not the UI or the prompt.
 - Settings UI with one row per action, the effect of each value, and one confirmation for `ask` to `auto`.
 - Check: one post goes out under `auto`, one limit breach is stopped and recorded.
 
-### P12 Chat control
+### P12 Chat control (built)
 
 Goal: the person redirects the agent in plain language.
 

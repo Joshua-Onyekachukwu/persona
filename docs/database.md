@@ -9,7 +9,11 @@ Postgres on Supabase. Auth lives in `auth.users`. App data lives in `public`. Ev
 | `0001_init.sql` | 28 tables, `owns_brand()`, RLS, capability seed | Yes |
 | `0002_plan_reason.sql` | `plan_tasks.reason` | Yes |
 | `0003_content_task_link.sql` | `content_items.plan_task_id` | Yes |
-| `0004_agent_runtime.sql` | queue, permissions, chat, reports, research cache | Planned |
+| `0004_memory_and_drafts.sql` | memory kind, source, confidence, topics, status; draft refs and checks | Yes |
+| `0005_research.sql` | `research_results` cache; people source, reason, topic | Yes |
+| `0006_draft_source_rows.sql` | `draft_source` allows `rows` | Yes |
+| `0007_agent_changes.sql` | chat instruction and diff | Yes |
+| `0008_agent_runtime.sql` | queue, permissions, reports, metrics (planned) | Planned |
 
 ## Tenancy
 
@@ -48,14 +52,23 @@ Every policy uses `owns_brand(brand_id)`. The service role bypasses RLS, so serv
 | Agent | `agent_sessions`, `agent_messages`, `agent_tasks`, `task_runs`, `agent_tool_runs`, `agent_activity` | Chat and run history |
 | Ops | `notifications`, `audit_logs` | Owner reads audit; service role writes |
 
-## Tables — planned for the agent runtime (migration 0004)
+## Tables — added on 2026-12-13
+
+| Table or column | Purpose |
+| --- | --- |
+| `memory_items.kind, source_id, confidence, topics, status, superseded_by` | Retrieval and the boundary check |
+| `content_items.draft_source, context_refs, draft_checks` | The rows a draft used and the result of each check |
+| `research_results` | Cached search output per brand and topic for one day |
+| `people.source_url, reason, topic` | Why a person is on the shortlist and where they were found |
+| `agent_changes` | A chat instruction and the exact diff it made |
+
+## Tables — planned for the agent runtime (migration 0008)
 
 | Table | Purpose | Key columns |
 | --- | --- | --- |
 | `brand_settings` | Mode, quiet hours, mail opt-in, timezone | `brand_id`, `mode`, `quiet_hours jsonb`, `weekly_mail boolean` |
 | `action_permissions` | One row per brand and action | `brand_id`, `action`, `value`, `limits jsonb`, `changed_by` |
 | `agent_queue` | Durable work | `brand_id`, `task_type`, `payload jsonb`, `status`, `run_after`, `lease_until`, `attempts` |
-| `research_results` | Cached search output | `brand_id`, `topic`, `results jsonb`, `expires_at` |
 | `post_metrics` | Platform numbers per post | `content_id`, `views`, `likes`, `replies`, `captured_at` |
 | `reports` | Daily, weekly, monthly | `brand_id`, `kind`, `period_start`, `body jsonb`, `sent_at` |
 | `agent_changes` | A chat instruction and its effect | `brand_id`, `instruction`, `diff jsonb`, `applied_at` |

@@ -1,0 +1,54 @@
+'use server';
+
+import { findPeople } from '@/lib/agent/research';
+import { createClient } from '@/lib/supabase/server';
+import type { Db } from '@/lib/supabase/db';
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+
+export type ResearchState = { error?: string; message?: string };
+
+const input = z.object({
+  brandId: z.string().uuid(),
+  topic: z.string().trim().min(3, 'Use at least 3 characters.').max(160),
+});
+
+function text(formData: FormData, name: string) {
+  const value = formData.get(name);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+export async function savePeople(_prev: ResearchState, formData: FormData): Promise<ResearchState> {
+  const parsed = input.safeParse({ brandId: text(formData, 'brandId'), topic: text(formData, 'topic') });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
+  }
+
+  const supabase = await createClient();
+  const { data: brand } = await supabase.from('brands').select('id').eq('id', parsed.data.brandId).maybeSingle();
+  if (!brand) {
+    return { error: 'Brand not found.' };
+  }
+
+  const result = await findPeople(supabase as unknown as Db, parsed.data.brandId, parsed.data.topic);
+  if (result.error) {
+    return { error: result.error };
+  }
+  if (result.saved.length === 0) {
+    return {
+      message:
+        result.skipped > 0
+          ? 'Every profile found is already on the shortlist.'
+          : 'No person profile was found for that topic. Try a wider topic.',
+    };
+  }
+
+  await supabase.from('agent_activity').insert({
+    brand_id: parsed.data.brandId,
+    kind: 'research',
+    summary: `Saved ${result.saved.length} people for “${parsed.data.topic.trim()}”.`,
+  });
+
+  revalidatePath(`/dashboard/brands/${parsed.data.brandId}/research`);
+  return { message: `Saved ${result.saved.length} people to the shortlist.` };
+}
