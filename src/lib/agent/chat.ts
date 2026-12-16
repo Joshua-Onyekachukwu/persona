@@ -1,3 +1,4 @@
+import { saveStrategyVersioned } from '@/lib/agent/strategy';
 import type { Db } from '@/lib/supabase/db';
 
 export type ChangeLine = { field: string; before?: string; after?: string };
@@ -102,21 +103,23 @@ export async function applyInstruction(db: Db, brandId: string, text: string): P
   if (parsed.kind === 'focus') {
     const { data: strategy } = await db
       .from('brand_strategies')
-      .select('id, pillars')
+      .select('positioning, pillars, cadence')
       .eq('brand_id', brandId)
       .maybeSingle();
 
     const before = ((strategy?.pillars as string[] | undefined) ?? []).filter(Boolean);
     const exists = before.some((pillar) => pillar.toLowerCase() === parsed.topic.toLowerCase());
     const after = exists ? before : [...before, parsed.topic];
+    const cadenceValue = (strategy?.cadence as { level?: string } | null)?.level;
+    const cadence = cadenceValue === 'light' || cadenceValue === 'heavy' ? cadenceValue : 'steady';
 
-    if (strategy) {
-      await db.from('brand_strategies').update({ pillars: after }).eq('id', strategy.id);
-    } else {
-      await db
-        .from('brand_strategies')
-        .insert({ brand_id: brandId, pillars: after, cadence: { level: 'steady' } });
-    }
+    // A chat change is a strategy change: it keeps the old version.
+    await saveStrategyVersioned(db, brandId, {
+      positioning: (strategy?.positioning as string | null) ?? null,
+      pillars: after,
+      cadence,
+      note: `Chat instruction: ${instruction}`,
+    });
 
     await db.from('memory_items').insert({
       brand_id: brandId,

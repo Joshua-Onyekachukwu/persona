@@ -2,9 +2,12 @@ import {
   decideApproval,
   markHandoff,
   requestApproval,
+  scheduleDraft,
 } from '@/app/(app)/dashboard/brands/[id]/content/actions';
-import { CopyDraftButton, DraftEditor } from '@/components/dashboard/draft-forms';
+import { CopyDraftButton, DraftEditor, MetricsForm } from '@/components/dashboard/draft-forms';
 import type { DraftCheck, DraftRef } from '@/lib/agent/draft';
+import { listPostMetrics } from '@/lib/agent/reports';
+import type { Db } from '@/lib/supabase/db';
 import { createClient } from '@/lib/supabase/server';
 import type { Brand } from '@/lib/types';
 import { generateMetadata } from '@/utils/generateMetaData';
@@ -26,6 +29,7 @@ type Content = {
   draft_source: string | null;
   context_refs: DraftRef[] | null;
   draft_checks: DraftCheck[] | null;
+  scheduled_for: string | null;
   created_at: string;
 };
 
@@ -80,6 +84,9 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
   const checks = (content.draft_checks ?? []) as DraftCheck[];
   const refs = (content.context_refs ?? []) as DraftRef[];
   const failedChecks = checks.filter((check) => !check.ok);
+  const metrics = ['handoff', 'published'].includes(content.status)
+    ? await listPostMetrics(supabase as unknown as Db, brand.id, content.id)
+    : [];
 
   return (
     <div className="space-y-8">
@@ -257,6 +264,74 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
           </p>
         </section>
       </div>
+
+      {['draft', 'in_review', 'approved'].includes(content.status) ? (
+        <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+          <h2 className="text-heading-6 mb-1">Calendar</h2>
+          <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-4 max-w-[640px]">
+            When this draft is due, Persona runs the checks again and asks for approval on time. Times are UTC.
+            {content.scheduled_for
+              ? ` Scheduled for ${new Date(content.scheduled_for).toUTCString()}.`
+              : ' Not on the calendar yet.'}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <form action={scheduleDraft} className="flex flex-wrap items-end gap-2">
+              <input type="hidden" name="brandId" value={brand.id} />
+              <input type="hidden" name="contentId" value={content.id} />
+              <div className="space-y-1">
+                <label htmlFor="scheduledFor" className="text-tagline-3 text-secondary/50 dark:text-accent/50">
+                  Date and time (UTC)
+                </label>
+                <input
+                  id="scheduledFor"
+                  name="scheduledFor"
+                  type="datetime-local"
+                  required
+                  defaultValue={
+                    content.scheduled_for ? new Date(content.scheduled_for).toISOString().slice(0, 16) : ''
+                  }
+                  className="auth-form-input !w-auto !py-2 text-sm"
+                />
+              </div>
+              <button type="submit" className="btn btn-white btn-sm dark:btn-transparent">
+                <span>Save on calendar</span>
+              </button>
+            </form>
+            {content.scheduled_for ? (
+              <form action={scheduleDraft}>
+                <input type="hidden" name="brandId" value={brand.id} />
+                <input type="hidden" name="contentId" value={content.id} />
+                <button type="submit" className="text-tagline-2 text-secondary/50 dark:text-accent/50">
+                  Remove from calendar
+                </button>
+              </form>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {['handoff', 'published'].includes(content.status) ? (
+        <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+          <h2 className="text-heading-6 mb-1">Post metrics</h2>
+          <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-4 max-w-[640px]">
+            Copy the numbers from the platform after you post. Persona does not read them from the API yet. The weekly
+            review uses the saved numbers.
+          </p>
+          <MetricsForm brandId={brand.id} contentId={content.id} />
+          {metrics.length > 0 ? (
+            <ul className="mt-5 space-y-2">
+              {metrics.map((row) => (
+                <li key={row.id} className="text-tagline-2 text-secondary/70 dark:text-accent/70">
+                  {new Date(row.captured_at).toLocaleString('en-GB')}: {row.views} views, {row.likes} likes, {row.replies}{' '}
+                  replies, {row.reposts} reposts.
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mt-4">No metrics saved yet.</p>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }

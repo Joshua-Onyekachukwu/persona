@@ -1,5 +1,6 @@
-import { listPeople, readPillarWatches, searchTopic } from '@/lib/agent/research';
+import { listFollowUps, listPeople, readPillarWatches, searchTopic } from '@/lib/agent/research';
 import { FindPeopleForm, PersonStageForm, WatchPillarsForm } from '@/components/dashboard/research-forms';
+import { LogTouchForm, OutreachForm } from '@/components/dashboard/opportunity-forms';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
 import type { Brand } from '@/lib/types';
@@ -43,7 +44,11 @@ export default async function ResearchPage({
 
   const query = (topic ?? '').trim();
   const outcome = query ? await searchTopic(db, brand.id, query, 8) : null;
-  const [people, watches] = await Promise.all([listPeople(db, brand.id), readPillarWatches(db, brand.id)]);
+  const [people, watches, followUps] = await Promise.all([
+    listPeople(db, brand.id),
+    readPillarWatches(db, brand.id),
+    listFollowUps(db, brand.id),
+  ]);
 
   return (
     <div className="space-y-10">
@@ -99,6 +104,12 @@ export default async function ResearchPage({
               {outcome.results.length} result{outcome.results.length === 1 ? '' : 's'}
               {outcome.cached ? ' · from today’s cache' : ''}
             </p>
+            {outcome.ignored ? (
+              <p role="status" className="bg-ns-yellow/40 text-secondary rounded-xl px-4 py-3 text-sm">
+                {outcome.ignored} result{outcome.ignored === 1 ? '' : 's'} contained an instruction. Persona ignored{' '}
+                {outcome.ignored === 1 ? 'it' : 'them'} and wrote a row to Activity.
+              </p>
+            ) : null}
             {outcome.results.length === 0 ? (
               <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">No result for that topic.</p>
             ) : (
@@ -173,6 +184,51 @@ export default async function ResearchPage({
             </div>
           </>
         )}
+      </section>
+
+      <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+        <h2 className="text-heading-6 mb-1">Follow-ups due</h2>
+        <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-5 max-w-[680px]">
+          People with no touch for 10 days, or never touched since they were saved. Log a touch to restart the clock.
+        </p>
+        {followUps.length === 0 ? (
+          <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">No follow-up is due today.</p>
+        ) : (
+          <ul className="space-y-3">
+            {followUps.map((person) => (
+              <li key={person.id} className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="badge badge-yellow">{person.days_since} days</span>
+                  <span className="badge badge-primary">{person.stage}</span>
+                  <span className="text-tagline-2 text-secondary dark:text-accent font-medium">{person.name}</span>
+                  {person.profile_url ? (
+                    <a
+                      href={person.profile_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-tagline-2 text-primary-500">
+                      Open profile →
+                    </a>
+                  ) : null}
+                </div>
+                <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mt-1">{person.reason_due}</p>
+                {person.next_step ? (
+                  <p className="text-tagline-3 text-secondary/60 dark:text-accent/60 mt-1">Next step: {person.next_step}</p>
+                ) : null}
+                <LogTouchForm brandId={brand.id} personId={person.id} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
+        <h2 className="text-heading-6 mb-1">Outreach drafts</h2>
+        <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-5 max-w-[680px]">
+          Write a message to a saved person. It waits for your approval and is never sent by Persona. Approval opens the
+          draft in Content.
+        </p>
+        <OutreachForm brandId={brand.id} people={people.map((person) => ({ id: person.id, name: person.name }))} />
       </section>
 
       <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">

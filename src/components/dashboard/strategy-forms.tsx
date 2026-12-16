@@ -32,11 +32,13 @@ export function StrategyForm({
   positioning,
   pillars,
   cadence,
+  note,
 }: {
   brandId: string;
   positioning: string;
   pillars: string;
   cadence: string;
+  note?: string;
 }) {
   const [state, formAction, pending] = useActionState(saveStrategy, initialState);
 
@@ -80,6 +82,22 @@ export function StrategyForm({
           <option value="steady">Steady: 3 to 4 posts a week</option>
           <option value="heavy">Heavy: daily</option>
         </select>
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="note" className={labelClass}>
+          Change note (optional)
+        </label>
+        <input
+          id="note"
+          name="note"
+          defaultValue={note ?? ''}
+          maxLength={300}
+          className="auth-form-input"
+          placeholder="Why this changed, e.g. new role or focus"
+        />
+        <p className="text-tagline-3 text-secondary/50 dark:text-accent/50">
+          Saving keeps the old version in the history with this note.
+        </p>
       </div>
       <Feedback state={state} />
       <button type="submit" disabled={pending} className="btn btn-primary btn-md disabled:opacity-60">

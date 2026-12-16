@@ -1,6 +1,8 @@
 'use server';
 
+import { markAllRead } from '@/lib/agent/notifications';
 import { createClient } from '@/lib/supabase/server';
+import type { Db } from '@/lib/supabase/db';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -119,6 +121,16 @@ export async function addClaim(_prev: FormState, formData: FormData): Promise<Fo
 
   revalidatePath(`/dashboard/brands/${parsed.data.brandId}/profile`);
   return { message: 'Claim added. Accept it when you are ready.' };
+}
+
+export async function markNoticesRead(formData: FormData): Promise<void> {
+  const brandId = text(formData, 'brandId');
+  if (!brandId) {
+    return;
+  }
+  const supabase = await createClient();
+  await markAllRead(supabase as unknown as Db, brandId);
+  revalidatePath(`/dashboard/brands/${brandId}`);
 }
 
 export async function decideClaim(formData: FormData): Promise<void> {

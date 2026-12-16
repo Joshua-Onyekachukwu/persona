@@ -25,6 +25,7 @@ export type PlanContext = {
   claims: string[];
   voiceNotes: string | null;
   summary: string | null;
+  avoidPillars: string[];
 };
 
 type Row = Record<string, unknown>;
@@ -50,8 +51,6 @@ const postCountByCadence: Record<PlanContext['cadence'], number> = {
   heavy: 5,
 };
 
-const postDays = ['Mon', 'Wed', 'Fri', 'Tue', 'Thu'];
-
 export function currentWeekStart(now = new Date()): string {
   const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const offset = (date.getUTCDay() + 6) % 7;
@@ -69,7 +68,7 @@ export function weekLabel(weekStart: string): string {
 }
 
 export async function loadPlanContext(supabase: SupabaseLike, brandId: string): Promise<PlanContext> {
-  const [brand, strategy, goals, audiences, claims, profile] = await Promise.all([
+  const [brand, strategy, goals, audiences, claims, profile, lessons] = await Promise.all([
     supabase.from('brands').select('name').eq('id', brandId).maybeSingle(),
     supabase.from('brand_strategies').select('positioning, pillars, cadence').eq('brand_id', brandId).maybeSingle(),
     supabase.from('user_goals').select('title, metric, status').eq('brand_id', brandId).order('created_at', {
@@ -84,12 +83,25 @@ export async function loadPlanContext(supabase: SupabaseLike, brandId: string): 
       .eq('brand_id', brandId)
       .order('created_at', { ascending: true }),
     supabase.from('professional_profiles').select('summary, voice_notes').eq('brand_id', brandId).maybeSingle(),
+    supabase
+      .from('memory_items')
+      .select('content, kind, status')
+      .eq('brand_id', brandId)
+      .order('created_at', { ascending: false }),
   ]);
 
   const cadenceValue = (strategy.data?.cadence as { level?: string } | null)?.level;
   const cadence: PlanContext['cadence'] =
     cadenceValue === 'light' || cadenceValue === 'heavy' ? cadenceValue : 'steady';
   const activeGoal = (goals.data ?? []).find((row) => row.status === 'active');
+  const avoidPillars = [
+    ...new Set(
+      ((lessons.data ?? []) as Row[])
+        .filter((row) => row.kind === 'lesson' && row.status === 'active')
+        .map((row) => String(row.content).match(/^Avoid the rejected topic:\s*(.+)$/i)?.[1]?.trim())
+        .filter((topic): topic is string => Boolean(topic)),
+    ),
+  ].slice(0, 10);
 
   return {
     brandName: (brand.data?.name as string | undefined) ?? 'your brand',
@@ -105,6 +117,7 @@ export async function loadPlanContext(supabase: SupabaseLike, brandId: string): 
     claims: (claims.data ?? []).filter((row) => row.status === 'accepted').map((row) => String(row.claim)),
     voiceNotes: (profile.data?.voice_notes as string | undefined) ?? null,
     summary: (profile.data?.summary as string | undefined) ?? null,
+    avoidPillars,
   };
 }
 
@@ -123,10 +136,14 @@ function short(text: string, limit: number): string {
 // nothing is invented: every sentence points at a stored fact.
 export function buildPlanFromStrategy(context: PlanContext, weekStart: string): PlanDraft {
   const posts = postCountByCadence[context.cadence];
-  const pillars =
-    context.pillars.length > 0
-      ? context.pillars
-      : [context.goal?.title ?? context.positioning ?? `${context.brandName}`].filter((value): value is string => Boolean(value));
+  const avoid = context.avoidPillars.map((topic) => topic.toLowerCase());
+  const isAvoided = (value: string) =>
+    avoid.some((topic) => value.toLowerCase().includes(topic) || topic.includes(value.toLowerCase()));
+  const savedPillars = context.pillars.filter((pillar) => !isAvoided(pillar));
+  const fallbackPillars = [context.goal?.title ?? context.positioning ?? `${context.brandName}`].filter(
+    (value): value is string => Boolean(value) && !isAvoided(value),
+  );
+  const pillars = savedPillars.length > 0 ? savedPillars : fallbackPillars.length > 0 ? fallbackPillars : [context.brandName];
   const audience = context.audiences[0] ?? null;
   const tasks: PlanTaskDraft[] = [];
 
@@ -210,6 +227,7 @@ export async function buildPlanWithModel(context: PlanContext, weekStart: string
     `Active goal: ${context.goal?.title ?? 'not set'}${context.goal?.metric ? ` (measure: ${context.goal.metric})` : ''}`,
     `Audience: ${context.audiences.map((item) => item.name).join(', ') || 'not set'}`,
     `Accepted facts: ${context.claims.join(' | ') || 'none'}`,
+    `Avoid topics (do not plan a task on these): ${context.avoidPillars.join(', ') || 'none'}`,
     `Voice: ${context.voiceNotes ?? 'not set'}`,
     `Write exactly ${posts} post tasks, ${context.audiences.length > 0 ? 'one reply task and one research task' : 'no reply or research task'}.`,
     'Return JSON only: {"summary": string, "tasks": [{"kind": "post|reply|research", "title": string, "brief": string, "reason": string, "platform": "x|linkedin|null", "day": 0-4}]}',
@@ -272,11 +290,17 @@ export async function buildPlanWithModel(context: PlanContext, weekStart: string
       ];
     });
 
-    if (tasks.length === 0) {
+    const allowed = tasks.filter(
+      (task) =>
+        !context.avoidPillars.some((topic) =>
+          `${task.title} ${task.brief}`.toLowerCase().includes(topic.toLowerCase()),
+        ),
+    );
+    if (allowed.length === 0) {
       return null;
     }
 
-    return { summary: short(parsed.summary ?? 'The week ahead.', 400), tasks, source: 'model' };
+    return { summary: short(parsed.summary ?? 'The week ahead.', 400), tasks: allowed, source: 'model' };
   } catch {
     return null;
   }

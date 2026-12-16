@@ -1,6 +1,7 @@
 'use server';
 
 import { applyInstruction } from '@/lib/agent/chat';
+import { checkRateLimit } from '@/lib/agent/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
 import { revalidatePath } from 'next/cache';
@@ -31,6 +32,14 @@ export async function sendInstruction(_prev: ChatState, formData: FormData): Pro
   const { data: brand } = await supabase.from('brands').select('id').eq('id', parsed.data.brandId).maybeSingle();
   if (!brand) {
     return { error: 'Brand not found.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const limit = await checkRateLimit(supabase, parsed.data.brandId, 'chat', { userId: user?.id ?? null });
+  if (!limit.allowed) {
+    return { error: limit.error ?? 'Too many messages in a short time.' };
   }
 
   const result = await applyInstruction(supabase as unknown as Db, parsed.data.brandId, parsed.data.instruction);

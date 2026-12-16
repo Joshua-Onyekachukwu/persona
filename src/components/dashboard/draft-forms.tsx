@@ -4,6 +4,7 @@ import {
   createDraft,
   generateDraft,
   saveDraft,
+  saveMetrics,
   type DraftState,
 } from '@/app/(app)/dashboard/brands/[id]/content/actions';
 import { useActionState, useState } from 'react';
@@ -151,6 +152,46 @@ export function DraftEditor({
       <Feedback state={state} />
       <button type="submit" disabled={pending} className="btn btn-white btn-md dark:btn-transparent disabled:opacity-60">
         <span>{pending ? 'Saving…' : 'Save changes'}</span>
+      </button>
+    </form>
+  );
+}
+
+export function MetricsForm({ brandId, contentId }: { brandId: string; contentId: string }) {
+  const [state, formAction, pending] = useActionState(saveMetrics, initialState);
+
+  return (
+    <form action={formAction} className="space-y-3">
+      <input type="hidden" name="brandId" value={brandId} />
+      <input type="hidden" name="contentId" value={contentId} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {(
+          [
+            ['views', 'Views'],
+            ['likes', 'Likes'],
+            ['replies', 'Replies'],
+            ['reposts', 'Reposts'],
+          ] as const
+        ).map(([name, label]) => (
+          <div key={name} className="space-y-1">
+            <label htmlFor={`metric-${name}`} className="text-tagline-3 text-secondary/60 dark:text-accent/60">
+              {label}
+            </label>
+            <input
+              id={`metric-${name}`}
+              name={name}
+              type="number"
+              min={0}
+              required
+              defaultValue={0}
+              className="auth-form-input !py-2 text-sm"
+            />
+          </div>
+        ))}
+      </div>
+      <Feedback state={state} />
+      <button type="submit" disabled={pending} className="btn btn-white btn-sm dark:btn-transparent disabled:opacity-60">
+        <span>{pending ? 'Saving…' : 'Save metrics'}</span>
       </button>
     </form>
   );

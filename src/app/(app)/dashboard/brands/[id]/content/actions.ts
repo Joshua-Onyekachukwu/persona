@@ -1,14 +1,20 @@
 'use server';
 
+import { scheduleContent } from '@/lib/agent/calendar';
 import { buildBrandContext } from '@/lib/agent/context';
 import {
   buildDraftFromRows,
   buildDraftWithModel,
   checkDraft,
+  learnFromRejection,
   loadRecentBodies,
+  verifyDraftSources,
   type DraftCheck,
   type DraftRef,
 } from '@/lib/agent/draft';
+import { notify } from '@/lib/agent/notifications';
+import { checkRateLimit } from '@/lib/agent/rate-limit';
+import { savePostMetrics } from '@/lib/agent/reports';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
@@ -141,21 +147,17 @@ export async function saveDraft(_prev: DraftState, formData: FormData): Promise<
   // The text changed, so the checks run again. The stored result is what the
   // approval step reads.
   const platform = existing?.platform === 'x' ? 'x' : 'linkedin';
-  const context = await buildBrandContext(db, brandId, 'draft');
-  if (context) {
-    const refs = ((existing?.context_refs ?? []) as DraftRef[]).filter(
-      (ref) => ref && (ref.type === 'memory' || ref.type === 'claim') && typeof ref.id === 'string',
-    );
-    const checks = checkDraft({
-      body,
-      platform,
-      refs,
-      context,
-      previousBodies: await loadRecentBodies(db, brandId),
-      requireCitations: existing?.draft_source !== 'person',
-    });
-    await supabase.from('content_items').update({ draft_checks: checks }).eq('id', contentId).eq('brand_id', brandId);
-  }
+  const refs = ((existing?.context_refs ?? []) as DraftRef[]).filter(
+    (ref) => ref && (ref.type === 'memory' || ref.type === 'claim') && typeof ref.id === 'string',
+  );
+  const checks = await verifyDraftSources(db, brandId, {
+    body,
+    platform,
+    refs,
+    draftSource: (existing?.draft_source as string | null) ?? null,
+    previousBodies: await loadRecentBodies(db, brandId),
+  });
+  await supabase.from('content_items').update({ draft_checks: checks }).eq('id', contentId).eq('brand_id', brandId);
 
   revalidatePath(draftPath(brandId, contentId));
   return { message: 'Draft saved.' };
@@ -176,6 +178,14 @@ export async function generateDraft(_prev: DraftState, formData: FormData): Prom
   const { data: brand } = await supabase.from('brands').select('id').eq('id', brandId).maybeSingle();
   if (!brand) {
     return { error: 'Brand not found.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const limit = await checkRateLimit(supabase, brandId, 'draft', { userId: user?.id ?? null });
+  if (!limit.allowed) {
+    return { error: limit.error ?? 'Too many drafts in a short time.' };
   }
 
   const { data: task } = planTaskId
@@ -252,7 +262,7 @@ export async function requestApproval(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: draft } = await supabase
     .from('content_items')
-    .select('id, body, platform, status, draft_checks')
+    .select('id, body, platform, status, draft_checks, context_refs, draft_source')
     .eq('id', contentId)
     .eq('brand_id', brandId)
     .maybeSingle();
@@ -261,8 +271,30 @@ export async function requestApproval(formData: FormData): Promise<void> {
     return;
   }
 
-  // A failed check holds the draft. The person fixes the text first.
-  const failed = ((draft.draft_checks ?? []) as DraftCheck[]).filter((check) => !check.ok);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const limit = await checkRateLimit(supabase, brandId, 'publish', { userId: user?.id ?? null });
+  if (!limit.allowed) {
+    return;
+  }
+
+  // The checks run again against the current rows. A cited row that changed,
+  // a removed memory or a new unsourced number holds the draft.
+  const platform = draft.platform === 'x' ? 'x' : 'linkedin';
+  const refs = ((draft.context_refs ?? []) as DraftRef[]).filter(
+    (ref) => ref && (ref.type === 'memory' || ref.type === 'claim') && typeof ref.id === 'string',
+  );
+  const checks = await verifyDraftSources(supabase as unknown as Db, brandId, {
+    body: draft.body as string,
+    platform,
+    refs,
+    draftSource: (draft.draft_source as string | null) ?? null,
+    previousBodies: await loadRecentBodies(supabase as unknown as Db, brandId),
+  });
+  await supabase.from('content_items').update({ draft_checks: checks }).eq('id', contentId).eq('brand_id', brandId);
+
+  const failed = checks.filter((check) => !check.ok);
   if (failed.length > 0) {
     return;
   }
@@ -293,6 +325,12 @@ export async function requestApproval(formData: FormData): Promise<void> {
     action: 'approval_requested',
     target: contentId,
     metadata: { platform: draft.platform },
+  });
+  await notify(supabase, brandId, {
+    kind: 'approval',
+    title: 'A draft is waiting for approval',
+    body: 'Open the draft to approve or reject it.',
+    dedupeKey: `approval:${contentId}`,
   });
 
   revalidatePath(draftPath(brandId, contentId));
@@ -352,6 +390,31 @@ export async function decideApproval(formData: FormData): Promise<void> {
     target: contentId,
   });
 
+  if (decision === 'rejected') {
+    const lesson = await learnFromRejection(supabase as unknown as Db, brandId, contentId);
+    await supabase.from('agent_activity').insert({
+      brand_id: brandId,
+      kind: 'lesson',
+      summary: lesson.lesson
+        ? `Rejection saved as a lesson: ${lesson.lesson}. The next plan leaves that topic out.`
+        : 'Draft rejected. The text stays private.',
+      ref_id: contentId,
+    });
+    await notify(supabase, brandId, {
+      kind: 'info',
+      title: 'Draft rejected',
+      body: lesson.lesson ?? 'The draft stays private.',
+      dedupeKey: `rejected:${contentId}`,
+    });
+  } else {
+    await notify(supabase, brandId, {
+      kind: 'info',
+      title: 'Draft approved',
+      body: 'Copy the text to the platform, or mark it as handed off.',
+      dedupeKey: `approved:${contentId}`,
+    });
+  }
+
   revalidatePath(draftPath(brandId, contentId));
   revalidatePath(listPath(brandId));
 }
@@ -385,4 +448,55 @@ export async function markHandoff(formData: FormData): Promise<void> {
 
   revalidatePath(draftPath(brandId, contentId));
   revalidatePath(listPath(brandId));
+}
+
+export async function scheduleDraft(formData: FormData): Promise<void> {
+  const brandId = text(formData, 'brandId');
+  const contentId = text(formData, 'contentId');
+  const scheduledFor = text(formData, 'scheduledFor');
+  if (!brandId || !contentId) {
+    return;
+  }
+
+  const supabase = await createClient();
+  await scheduleContent(supabase as unknown as Db, brandId, contentId, scheduledFor || null);
+  revalidatePath(draftPath(brandId, contentId));
+  revalidatePath(`/dashboard/brands/${brandId}/calendar`);
+}
+
+const metricsInput = z.object({
+  brandId: z.string().uuid(),
+  contentId: z.string().uuid(),
+  views: z.coerce.number().int().min(0).max(1_000_000_000),
+  likes: z.coerce.number().int().min(0).max(1_000_000_000),
+  replies: z.coerce.number().int().min(0).max(1_000_000_000),
+  reposts: z.coerce.number().int().min(0).max(1_000_000_000),
+});
+
+export async function saveMetrics(_prev: DraftState, formData: FormData): Promise<DraftState> {
+  const parsed = metricsInput.safeParse({
+    brandId: text(formData, 'brandId'),
+    contentId: text(formData, 'contentId'),
+    views: text(formData, 'views') || 0,
+    likes: text(formData, 'likes') || 0,
+    replies: text(formData, 'replies') || 0,
+    reposts: text(formData, 'reposts') || 0,
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? 'Check the numbers.' };
+  }
+
+  const supabase = await createClient();
+  const result = await savePostMetrics(supabase as unknown as Db, parsed.data.brandId, parsed.data.contentId, {
+    views: parsed.data.views,
+    likes: parsed.data.likes,
+    replies: parsed.data.replies,
+    reposts: parsed.data.reposts,
+  });
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(draftPath(parsed.data.brandId, parsed.data.contentId));
+  return { message: 'Metrics saved. The weekly review reads them.' };
 }

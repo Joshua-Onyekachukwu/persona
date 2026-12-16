@@ -1,4 +1,4 @@
-import { buildContextPrompt, type BrandContext } from '@/lib/agent/context';
+import { buildBrandContext, buildContextPrompt, type BrandContext } from '@/lib/agent/context';
 import type { Db } from '@/lib/supabase/db';
 
 export type DraftPlatform = 'x' | 'linkedin';
@@ -131,6 +131,147 @@ export function checkDraft(input: {
 
 export function allChecksPass(checks: DraftCheck[]): boolean {
   return checks.every((check) => check.ok);
+}
+
+// Runs every check again against the current rows. A cited memory that was
+// removed or edited, or a claim that is no longer accepted, blocks approval.
+export async function verifyDraftSources(
+  db: Db,
+  brandId: string,
+  input: {
+    body: string;
+    platform: DraftPlatform;
+    refs: DraftRef[];
+    draftSource: string | null;
+    previousBodies?: string[];
+  },
+): Promise<DraftCheck[]> {
+  const context = await buildBrandContext(db, brandId, 'draft');
+  if (!context) {
+    return [{ id: 'context', label: 'Brand context', ok: false, detail: 'The brand context could not be loaded.' }];
+  }
+
+  const invalid: string[] = [];
+  const activeRefs: DraftRef[] = [];
+
+  for (const ref of input.refs) {
+    if (ref.type === 'memory') {
+      const { data } = await db
+        .from('memory_items')
+        .select('id, content, status')
+        .eq('id', ref.id)
+        .eq('brand_id', brandId)
+        .maybeSingle();
+      if (!data || data.status !== 'active') {
+        invalid.push(ref.text.slice(0, 80));
+      } else {
+        activeRefs.push({ type: 'memory', id: ref.id, text: String(data.content) });
+      }
+      continue;
+    }
+
+    const { data } = await db
+      .from('profile_claims')
+      .select('id, claim, status')
+      .eq('id', ref.id)
+      .eq('brand_id', brandId)
+      .maybeSingle();
+    if (!data || data.status !== 'accepted') {
+      invalid.push(ref.text.slice(0, 80));
+    } else {
+      activeRefs.push({ type: 'claim', id: ref.id, text: String(data.claim) });
+    }
+  }
+
+  const checks = checkDraft({
+    body: input.body,
+    platform: input.platform,
+    refs: activeRefs,
+    context,
+    previousBodies: input.previousBodies,
+    requireCitations: input.draftSource !== 'person',
+  });
+
+  checks.push({
+    id: 'sources',
+    label: 'Every cited row is still current',
+    ok:
+      invalid.length === 0 && (activeRefs.length > 0 || input.draftSource === 'person'),
+    detail:
+      invalid.length > 0
+        ? `A cited row was changed or removed: ${invalid[0]}`
+        : activeRefs.length === 0 && input.draftSource !== 'person'
+          ? 'No saved row is cited.'
+          : 'Every cited row is active and accepted.',
+  });
+
+  return checks;
+}
+
+// A rejection becomes a lesson. The next plan leaves that topic out, so the
+// same rejected idea does not come back.
+export async function learnFromRejection(
+  db: Db,
+  brandId: string,
+  contentId: string,
+): Promise<{ lesson?: string; error?: string }> {
+  const { data: content } = await db
+    .from('content_items')
+    .select('id, plan_task_id, body')
+    .eq('id', contentId)
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (!content) {
+    return { error: 'Draft not found.' };
+  }
+
+  let task: { title?: string; brief?: string | null } | null = null;
+  if (content.plan_task_id) {
+    const { data } = await db
+      .from('plan_tasks')
+      .select('title, brief')
+      .eq('id', content.plan_task_id)
+      .eq('brand_id', brandId)
+      .maybeSingle();
+    task = data as { title?: string; brief?: string | null } | null;
+  }
+
+  const { data: strategy } = await db
+    .from('brand_strategies')
+    .select('pillars')
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  const pillars = ((strategy?.pillars as string[] | undefined) ?? []).filter(Boolean);
+  const text = `${task?.title ?? ''} ${task?.brief ?? ''}`.toLowerCase();
+  const pillar = pillars.find((item) => text.includes(item.toLowerCase()));
+  const fromTitle = (task?.title ?? '').match(/write about\s+(.+?)(?:\s+for\s+|$)/i)?.[1]?.trim();
+  const topic = (pillar ?? fromTitle ?? task?.title ?? 'the rejected draft').slice(0, 80);
+  const lesson = `Avoid the rejected topic: ${topic}`;
+
+  const { data: existing } = await db
+    .from('memory_items')
+    .select('id')
+    .eq('brand_id', brandId)
+    .eq('kind', 'lesson')
+    .eq('status', 'active')
+    .ilike('content', lesson)
+    .maybeSingle();
+
+  if (!existing) {
+    const { error } = await db.from('memory_items').insert({
+      brand_id: brandId,
+      kind: 'lesson',
+      content: lesson,
+      topics: topic.toLowerCase().split(/\s+/).slice(0, 4),
+      confidence: 'stated',
+      status: 'active',
+    });
+    if (error) {
+      return { error: error.message };
+    }
+  }
+
+  return { lesson };
 }
 
 // Loads recent text so the duplicate check has something real to compare.

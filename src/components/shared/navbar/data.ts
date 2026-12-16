@@ -33,4 +33,12 @@ export const footerData: FooterOneData[] = [
       { label: 'Roadmap', href: `${site.docs}/roadmap.md` },
     ],
   },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Terms', href: '/terms' },
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'Data deletion', href: '/data-deletion' },
+    ],
+  },
 ];

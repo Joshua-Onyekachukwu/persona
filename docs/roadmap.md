@@ -13,12 +13,12 @@ Phases from the current build to an autonomous brand manager. Each phase ends wi
 | P6 | Activity | Every run, decision and handoff in one list | Done |
 | P7 | Learning | Memory search, context builder, model drafts | Done |
 | P8 | Research | Tavily search, topic watch, people discovery | Done |
-| P9 | Accounts | X and LinkedIn OAuth, encrypted tokens, reconnect | Blocked on apps |
-| P10 | Durable runs | Trigger.dev queue, retries, budgets, pause | Blocked on key |
-| P11 | Autonomy engine | Permission model, automatic actions inside limits | Needs P9, P10 |
+| P9 | Accounts | X and LinkedIn OAuth, encrypted tokens, reconnect | Vault and reconnect done; OAuth blocked on apps |
+| P10 | Durable runs | Trigger.dev queue, retries, budgets, pause | Queue, budgets and jobs done; live proof blocked on key |
+| P11 | Autonomy engine | Permission model, automatic actions inside limits | Gate and settings done; real publish path needs P9 |
 | P12 | Chat control | One thread per brand, instruction becomes change | Done |
-| P13 | Reviews | Daily line, weekly review, mail, plan proposal | Needs P10 |
-| P14 | Launch hardening | Sentry, PostHog, settings, legal, backups, domain | Partly blocked |
+| P13 | Reviews | Daily line, weekly review, mail, plan proposal | Pages done; mail blocked on Resend |
+| P14 | Launch hardening | Sentry, PostHog, settings, legal, backups, domain | Settings, legal, health and backup script done; Sentry, PostHog and domain open |
 
 The order changed with the new vision. Learning and research come before publishing, because a manager that cannot remember or research is not useful even with an API key.
 

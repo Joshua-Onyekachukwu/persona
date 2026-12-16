@@ -1,6 +1,7 @@
 'use server';
 
 import { buildPlan, currentWeekStart, loadPlanContext, type SupabaseLike } from '@/lib/agent/plan';
+import { checkRateLimit } from '@/lib/agent/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -29,6 +30,14 @@ export async function generatePlan(_prev: PlanState, formData: FormData): Promis
   const { data: brand } = await supabase.from('brands').select('id').eq('id', brandId).maybeSingle();
   if (!brand) {
     return { error: 'Brand not found.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const limit = await checkRateLimit(supabase, brandId, 'plan', { userId: user?.id ?? null });
+  if (!limit.allowed) {
+    return { error: limit.error ?? 'Too many plan runs in a short time.' };
   }
 
   const weekStart = currentWeekStart();

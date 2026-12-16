@@ -13,7 +13,7 @@ Postgres on Supabase. Auth lives in `auth.users`. App data lives in `public`. Ev
 | `0005_research.sql` | `research_results` cache; people source, reason, topic | Yes |
 | `0006_draft_source_rows.sql` | `draft_source` allows `rows` | Yes |
 | `0007_agent_changes.sql` | chat instruction and diff | Yes |
-| `0008_agent_runtime.sql` | queue, permissions, reports, metrics (planned) | Planned |
+| `0008_agent_runtime.sql` | strategy versions, settings, permissions, queue, metrics, reports, rate events, schedule and reconnect columns | Yes (2026-12-15) |
 
 ## Tenancy
 
@@ -62,19 +62,25 @@ Every policy uses `owns_brand(brand_id)`. The service role bypasses RLS, so serv
 | `people.source_url, reason, topic` | Why a person is on the shortlist and where they were found |
 | `agent_changes` | A chat instruction and the exact diff it made |
 
-## Tables — planned for the agent runtime (migration 0008)
+## Tables — added in migration 0008
 
-| Table | Purpose | Key columns |
+| Table or column | Purpose | Key columns |
 | --- | --- | --- |
-| `brand_settings` | Mode, quiet hours, mail opt-in, timezone | `brand_id`, `mode`, `quiet_hours jsonb`, `weekly_mail boolean` |
-| `action_permissions` | One row per brand and action | `brand_id`, `action`, `value`, `limits jsonb`, `changed_by` |
-| `agent_queue` | Durable work | `brand_id`, `task_type`, `payload jsonb`, `status`, `run_after`, `lease_until`, `attempts` |
-| `post_metrics` | Platform numbers per post | `content_id`, `views`, `likes`, `replies`, `captured_at` |
-| `reports` | Daily, weekly, monthly | `brand_id`, `kind`, `period_start`, `body jsonb`, `sent_at` |
-| `agent_changes` | A chat instruction and its effect | `brand_id`, `instruction`, `diff jsonb`, `applied_at` |
-| `topic_watch` | Topics and people to monitor | `brand_id`, `query`, `kind`, `last_run_at` |
+| `strategy_versions` | Earlier strategy versions | `brand_id`, `version`, `positioning`, `pillars`, `cadence`, `note`, `changed_by` |
+| `brand_settings` | Mode, pause, quiet hours, mail opt-in, timezone | `brand_id`, `mode` (`review/supervised/autonomous`), `paused`, `timezone`, `quiet_hours`, `quiet_start`, `quiet_end`, `weekly_mail` |
+| `action_permissions` | One row per brand and action | `brand_id`, `action`, `value` (`auto/ask/off`), `limits jsonb`, `changed_by` |
+| `agent_queue` | Durable work | `brand_id`, `task_type`, `payload jsonb`, `status` (`queued/leased/done/failed/stopped_limit/paused`), `run_after`, `lease_until`, `locked_by`, `attempts`, `max_attempts`, `steps`, `tokens`, `last_error` |
+| `post_metrics` | Platform numbers per post | `content_id`, `platform`, `views`, `likes`, `replies`, `reposts`, `followers`, `source` (`manual/api`), `captured_at` |
+| `reports` | Daily, weekly, monthly | `brand_id`, `kind`, `period_start`, `body jsonb`, `sent_at`, unique `(brand_id, kind, period_start)` |
+| `rate_events` | Burst limit counter | `brand_id`, `user_id`, `bucket`, `created_at` |
+| `notifications.dedupe_key` | One notice per key | Unique `(brand_id, dedupe_key)` |
+| `opportunities.reason`, `opportunities.pillar` | Why an opportunity fits | Source link is `source_url` |
+| `content_items.scheduled_for`, `content_items.person_id` | Calendar and outreach recipient | Index `(brand_id, scheduled_for)` |
+| `connected_accounts.paused`, `last_error`, `last_checked_at` | Pause and reconnect state | Token columns stay encrypted |
 
-`action_permissions.value` is `auto`, `ask` or `off`. `agent_queue.status` is `queued`, `leased`, `done`, `failed`, `stopped_limit`, `paused`.
+RLS is on for every new table with `owner_all` using `owns_brand(brand_id)`. Existing brands were seeded with `brand_settings` and 11 `action_permissions` rows.
+
+Note: `topic_watch` was never created; the pillar watch uses `research_results` with a one-day expiry.
 
 ## Conventions
 
@@ -98,12 +104,13 @@ create policy "owner writes permissions" on public.action_permissions
 
 `agent_tool_runs`, `task_runs` and `audit_logs` are read-only for the owner. Insert and update happen through the service role.
 
-## Migration order for 0004
+## Migration order for 0008
 
-1. `brand_settings`, `action_permissions` — no dependencies.
-2. `agent_queue`, `topic_watch`, `research_results`.
-3. `post_metrics`, `reports`, `agent_changes`.
-4. Indexes and policies.
-5. Seed `action_permissions` for existing brands from `autonomy_policies`.
+1. `strategy_versions` — depends on `brands`.
+2. `brand_settings`, `action_permissions` — no other dependency.
+3. `agent_queue` — depends on `brands`.
+4. `post_metrics`, `reports`, `rate_events`.
+5. Column additions on `notifications`, `opportunities`, `content_items`, `connected_accounts`, plus indexes.
+6. RLS `owner_all` on the new tables, then the seeds for existing brands.
 
 After applying: `select count(*)` per table, then the RLS isolation test from `testing.md`.

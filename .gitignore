@@ -37,3 +37,6 @@ yarn-error.log*
 .freebuff/
 
 .vercel
+
+# local backups
+backups/

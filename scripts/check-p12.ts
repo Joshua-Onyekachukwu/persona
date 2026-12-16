@@ -11,7 +11,9 @@ import type { Db } from '../src/lib/supabase/db';
 const env: Record<string, string> = {};
 for (const line of readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
   const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-  if (match) env[match[1]] = match[2].replace(/^"|"$/g, '');
+  if (match) {
+    env[match[1]] = match[2].replace(/^"|"$/g, '');
+  }
 }
 Object.assign(process.env, env);
 

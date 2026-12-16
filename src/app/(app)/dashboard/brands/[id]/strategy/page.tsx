@@ -1,6 +1,8 @@
 import { closeGoal } from '@/app/(app)/dashboard/brands/[id]/strategy/actions';
 import { AudienceForm, GoalForm, PolicyForm, StrategyForm } from '@/components/dashboard/strategy-forms';
+import { listStrategyVersions } from '@/lib/agent/strategy';
 import { createClient } from '@/lib/supabase/server';
+import type { Db } from '@/lib/supabase/db';
 import type { Brand, Goal } from '@/lib/types';
 import { generateMetadata } from '@/utils/generateMetaData';
 import { Metadata } from 'next';
@@ -15,6 +17,7 @@ type Strategy = {
   positioning: string | null;
   pillars: string[];
   cadence: { level?: string } | null;
+  version?: number;
 };
 
 type Audience = { id: string; name: string; description: string | null; keywords: string[] };
@@ -37,6 +40,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ id: s
   ]);
 
   const strategy = (strategyData ?? null) as Strategy | null;
+  const versions = await listStrategyVersions(supabase as unknown as Db, brand.id, 20);
   const goals = (goalData ?? []) as Goal[];
   const audiences = (audienceData ?? []) as Audience[];
   const policyLevel = (policyData as { level?: string } | null)?.level ?? 'ask';
@@ -57,7 +61,10 @@ export default async function StrategyPage({ params }: { params: Promise<{ id: s
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border bg-white p-6">
-          <h2 className="text-heading-6 mb-4">Position and voice</h2>
+          <h2 className="text-heading-6 mb-1">Position and voice</h2>
+          <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mb-4">
+            Current version: v{strategy?.version ?? 1}. Saving writes a new version and keeps the old one.
+          </p>
           <StrategyForm
             brandId={brand.id}
             positioning={strategy?.positioning ?? ''}
@@ -146,8 +153,45 @@ export default async function StrategyPage({ params }: { params: Promise<{ id: s
           <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mt-6">
             Every publish decision is written to the audit log. A paused brand stops queued work before it runs.
           </p>
+          <Link href={`/dashboard/brands/${brand.id}/autonomy`} className="text-tagline-2 text-primary-500 mt-4 inline-block">
+            Open autonomy and permissions →
+          </Link>
         </section>
       </div>
+
+      <section className="border-stroke-2 dark:border-stroke-6 dark:bg-background-6 rounded-3xl border border bg-white p-6">
+        <h2 className="text-heading-6 mb-1">Version history</h2>
+        <p className="text-tagline-2 text-secondary/60 dark:text-accent/60 mb-4">
+          Every earlier version of the strategy, newest first. A change never deletes the version it replaced.
+        </p>
+        {versions.length === 0 ? (
+          <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">
+            No earlier version yet. The next save keeps version {strategy?.version ?? 1} here.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {versions.map((version) => (
+              <li key={version.id} className="border-stroke-2 dark:border-stroke-6 rounded-2xl border px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="badge badge-gray-light">v{version.version}</span>
+                  <span className="text-tagline-3 text-secondary/50 dark:text-accent/50">
+                    {new Date(version.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+                {version.positioning ? (
+                  <p className="text-tagline-2 text-secondary/70 dark:text-accent/70 mt-2">{version.positioning}</p>
+                ) : null}
+                <p className="text-tagline-3 text-secondary/50 dark:text-accent/50 mt-1">
+                  Pillars: {version.pillars.join(', ') || 'none'} · cadence: {version.cadence?.level ?? 'steady'}
+                </p>
+                {version.note ? (
+                  <p className="text-tagline-3 text-secondary/60 dark:text-accent/60 mt-1">Note: {version.note}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
