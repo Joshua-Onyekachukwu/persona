@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import faqArt from '@public/images/ns-img-494.png';
-import RevealAnimation from '../animation/RevealAnimation';
 import FaqAccordion from './FaqAccordion';
 
 const Faq = () => {
@@ -13,28 +12,29 @@ const Faq = () => {
         <div className="mx-auto flex w-full max-w-[1040px] flex-col items-center justify-center gap-12 lg:flex-row lg:items-center lg:gap-16">
           <div className="w-full space-y-10 text-center lg:max-w-[540px] lg:flex-1 lg:text-left">
             <div className="space-y-5">
-              <RevealAnimation delay={0.1}>
+              <div data-flow="up">
                 <span className="badge badge-green uppercase">FAQ</span>
-              </RevealAnimation>
-              <RevealAnimation delay={0.2}>
-                <h2>Questions, answered plainly.</h2>
-              </RevealAnimation>
+              </div>
+              <h2 data-flow="up" data-flow-delay={0.08}>
+                Questions, answered plainly.
+              </h2>
             </div>
             <div className="text-left">
               <FaqAccordion />
             </div>
           </div>
 
-          <RevealAnimation delay={0.5}>
-            <figure className="bg-gradient-to-b from-primary-100 via-background-2 to-ns-cyan/40 dark:from-background-7 dark:via-background-5 dark:to-primary-800/40 relative mx-auto flex aspect-[3/4] w-full max-w-[380px] items-center justify-center overflow-hidden rounded-[28px] p-5 lg:mx-0 lg:max-w-[340px]">
-              <Image
-                src={faqArt}
-                alt="Abstract artwork in green and cyan"
-                className="h-full w-full rounded-[20px] object-cover"
-                sizes="(max-width: 1024px) 100vw, 340px"
-              />
-            </figure>
-          </RevealAnimation>
+          <figure
+            data-flow="scale"
+            data-flow-delay={0.12}
+            className="from-primary-100 via-background-2 to-ns-cyan/40 dark:from-background-7 dark:via-background-5 dark:to-primary-800/40 relative mx-auto flex aspect-[3/4] w-full max-w-[380px] items-center justify-center overflow-hidden rounded-[28px] bg-linear-to-b p-5 lg:mx-0 lg:max-w-[340px]">
+            <Image
+              src={faqArt}
+              alt="Abstract artwork in green and cyan"
+              className="h-full w-full rounded-[20px] object-cover"
+              sizes="(max-width: 1024px) 100vw, 340px"
+            />
+          </figure>
         </div>
       </div>
     </section>

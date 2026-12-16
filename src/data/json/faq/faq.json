@@ -2,12 +2,12 @@
   {
     "id": 1,
     "question": "What is Persona?",
-    "answer": "Persona keeps your professional story current and turns it into a weekly plan with a reason for each task. You approve a task, open the draft and decide what goes out."
+    "answer": "Persona keeps your professional story current and turns it into a weekly plan with a reason for each task. It runs research, writes drafts and follow-ups, and builds daily, weekly and monthly reports. You decide what goes out."
   },
   {
     "id": 2,
     "question": "Is it live?",
-    "answer": "Yes. Sign up, create a brand, finish your profile and save a strategy. The weekly plan and the approval flow work today. Publishing to X and LinkedIn is not connected yet: an approved draft is copied by hand."
+    "answer": "Yes. Sign up, create a brand, finish your profile and save a strategy. Planning, research, drafts, calendar, approvals and reports work today. Publishing to X and LinkedIn is not connected yet: an approved draft is copied by hand."
   },
   {
     "id": 3,
@@ -17,15 +17,25 @@
   {
     "id": 4,
     "question": "Will it post without me?",
-    "answer": "No. Every public action waits for your approval in this build. You can pause the agent at any time, and the pause keeps the queued work."
+    "answer": "Not today. Publishing to X and LinkedIn is not connected, so every approved post is copied by hand. A new brand also starts in supervised mode: every public action waits for your decision. You can set limits, quiet hours and a pause switch, and automatic mode opens only after 20 approved model drafts with all checks passing."
   },
   {
     "id": 5,
-    "question": "How is my data handled?",
-    "answer": "Your profile, plans and history live in Supabase. Access tokens are encrypted at rest in the app layer. Each brand is isolated, and private keys never reach the browser."
+    "question": "Can I change the plan in words?",
+    "answer": "Yes. Send an instruction in Chat, such as “Focus on AI infrastructure this month”. Persona saves the change or a memory, shows the diff, and the next plan uses it."
   },
   {
     "id": 6,
+    "question": "What happens when I reject a draft?",
+    "answer": "Persona saves a lesson and leaves that topic out of the next plan. The rejection stays in the record with the draft."
+  },
+  {
+    "id": 7,
+    "question": "How is my data handled?",
+    "answer": "Your profile, plans and history live in Supabase. Access tokens are encrypted at rest in the app layer. Each brand is isolated, and private keys never reach the browser. You can export every row as JSON or delete the brand in Settings."
+  },
+  {
+    "id": 8,
     "question": "What does it cost?",
     "answer": "Nothing today. Payment is not connected yet, so no card is charged."
   }

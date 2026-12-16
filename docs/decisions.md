@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision that changes the build. Add the date, the choice and the reason.
 
+## 2026-12-16 — Hero art and section scroll flow
+
+The hero preview card is replaced by one generated abstract image (`public/images/persona/hero-art.jpg`) in a gradient frame. Every landing section uses one shared `LandingMotion` runtime with GSAP ScrollTrigger for its scroll flow: fade, blur, rise, side slide, bar growth, progress lines and a soft hero parallax. The feature examples are labelled Example profile, Example plan and Example draft.
+
+Reason: the owner asked for an image in the hero and the same smooth motion the FAQ section already had on every section. The image has no text and no fake task statuses.
+
 ## 2026-12-12 — Trigger.dev runs the background work
 
 Project `proj_afxqwjiiaamzzmsdevbx`, config at `trigger.config.ts`, tasks in `src/trigger/`. Packages pinned to `4.9.7` so the CLI and the SDK match. The dev secret key lives in `.env.local` only.

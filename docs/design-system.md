@@ -72,14 +72,17 @@ Small pill, `badge` plus a colour utility: `badge-green`, `badge-yellow`, `badge
 ## Motion
 
 - Reveal on scroll: `RevealAnimation` adds `reveal` and `data-reveal` to its child. `RevealRuntime` in the root layout arms the elements below the fold and adds `is-visible` through one shared IntersectionObserver. CSS does the fade and the 38px rise in 0.7s.
+- Landing section flow: `LandingMotion` on the landing page runs GSAP ScrollTrigger on every `[data-flow]` element. Modes: `up`, `left`, `right`, `scale`, `grow` (bars), `line` (progress lines) and `parallax`. `data-flow-delay` sets the stagger in seconds. The hidden start state is set only in the browser, so the copy stays readable without JavaScript. `prefers-reduced-motion` skips the runtime. Under 768px each item gets a short rise only, with no blur and no side slide.
 - Why not GSAP: the old wrapper set inline styles before hydration and React 19 reported a mismatch. The current version renders the same markup on the server and the client, and the content is readable without JavaScript.
 - Hover flow: `card-flow` moves a card up 6px and raises its shadow over 500ms.
 - Smooth scroll: Lenis, 1.1s, with `scroll-mt-28` on anchor targets.
 - `prefers-reduced-motion`: `RevealRuntime` does nothing and the CSS turns the transition off.
 
-## FAQ artwork
+## FAQ and hero artwork
 
 The FAQ artwork sits in a portrait frame: `aspect-[3/4]`, 340px wide on desktop, 380px on small screens, inside a 1040px centred row with the questions. The image fills the frame with `object-cover` and a 20px inner radius. Same tokens and gradient as before; only the frame and the row changed.
+
+The hero artwork (`public/images/persona/hero-art.jpg`) is an abstract image with glass shapes in the brand palette and no text. It fills a wide `aspect-[185/100]` frame inside a purple-to-cyan gradient border at 1120px max width. It has a soft scroll parallax.
 
 ## Platform marks
 

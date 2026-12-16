@@ -1,6 +1,6 @@
 import RevealAnimation from '../animation/RevealAnimation';
 import LinkButton from '../ui/button/LinkButton';
-import ProductPreview from './ProductPreview';
+import HeroVisual from './HeroVisual';
 
 const Hero = () => {
   return (
@@ -19,8 +19,8 @@ const Hero = () => {
               </RevealAnimation>
               <RevealAnimation introDelay={170}>
                 <p className="mx-auto max-w-[620px] text-center">
-                  Persona keeps your story in one place and turns your saved goal into a weekly plan. Every draft waits
-                  for your approval, so you decide what goes out.
+                  Persona keeps your story in one place, plans your week, researches, drafts and reports back. Every
+                  public step waits for your approval, so you decide what goes out.
                 </p>
               </RevealAnimation>
             </div>
@@ -29,7 +29,7 @@ const Hero = () => {
                 <li className="w-full">
                   <LinkButton
                     href="/signup"
-                    className="btn btn-primary hover:btn-secondary btn-w btn-xl dark:hover:btn-white w-[90%] sm:w-auto">
+                    className="btn btn-primary hover:btn-secondary btn-w-xl dark:hover:btn-white w-[90%] sm:w-auto">
                     Start your first week
                   </LinkButton>
                 </li>
@@ -45,7 +45,7 @@ const Hero = () => {
               </RevealAnimation>
             </ul>
           </div>
-          <ProductPreview />
+          <HeroVisual />
         </div>
       </div>
     </section>

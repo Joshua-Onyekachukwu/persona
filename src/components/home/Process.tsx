@@ -1,26 +1,24 @@
-import RevealAnimation from '../animation/RevealAnimation';
-
 const steps = [
   {
     stepNumber: 'Step 1',
     iconClass: 'ns-shape-35',
-    title: 'Connect an account',
+    title: 'Write your story',
     description:
-      'Link X and LinkedIn. Scopes stay as small as the platform allows, and each brand keeps its own records and history.',
+      'Add your profile, a source for each claim and the goal you want to reach. Missing facts become questions, not guesses.',
   },
   {
     stepNumber: 'Step 2',
     iconClass: 'ns-shape-12',
-    title: 'Set the goal',
+    title: 'Get your week',
     description:
-      'Add your story, your audience and the result you want. Persona asks for the missing facts instead of making them up.',
+      'Persona turns the saved goal into a short plan and prepares the research, drafts and follow-ups. Each task says why it belongs.',
   },
   {
     stepNumber: 'Step 3',
     iconClass: 'ns-shape-6',
-    title: 'Approve the week',
+    title: 'Approve what goes out',
     description:
-      'Persona proposes tasks with drafts. You approve, edit or reject each one. The next plan uses your choices.',
+      'Every public step waits for your decision. Approve, edit or reject a draft. The next plan leaves out what you rejected.',
   },
 ];
 
@@ -30,24 +28,34 @@ const Process = () => {
       <div className="main-container">
         <div className="space-y-[50px] xl:space-y-[70px]">
           <div className="mx-auto w-full max-w-[736px] space-y-5 text-center">
-            <RevealAnimation delay={0.1}>
+            <div data-flow="up">
               <span className="badge badge-green">How it works</span>
-            </RevealAnimation>
+            </div>
             <div className="space-y-3">
-              <RevealAnimation delay={0.2}>
-                <h2>Three steps, then it runs.</h2>
-              </RevealAnimation>
-              <RevealAnimation delay={0.3}>
-                <p>Set it up once. After that, the agent works on a schedule and reports back.</p>
-              </RevealAnimation>
+              <h2 data-flow="up" data-flow-delay={0.08}>
+                Three steps, then it runs.
+              </h2>
+              <p data-flow="up" data-flow-delay={0.16}>
+                Set it up once. After that, Persona keeps the plan, research and drafts moving, and reports back.
+              </p>
             </div>
           </div>
           <div className="flex flex-wrap items-stretch justify-center gap-4" role="list">
             {steps.map((step, index) => (
-              <RevealAnimation key={step.stepNumber} delay={0.4 + index * 0.1}>
-                <div
-                  className="dark:bg-background-6 h-full w-full max-w-[403px] space-y-3.5 rounded-[20px] bg-white p-8 text-left"
-                  role="listitem">
+              <article
+                key={step.stepNumber}
+                role="listitem"
+                data-flow="scale"
+                data-flow-delay={0.1 + index * 0.12}
+                className="dark:bg-background-6 relative h-full w-full max-w-[403px] overflow-hidden rounded-[20px] bg-white p-8 text-left">
+                <div className="absolute inset-x-0 top-0 h-1 overflow-hidden">
+                  <span
+                    data-flow="line"
+                    data-flow-delay={0.3 + index * 0.15}
+                    className="from-primary-500 to-ns-cyan block h-full w-full origin-left bg-linear-to-r"
+                  />
+                </div>
+                <div className="space-y-3.5">
                   <div className="space-y-11">
                     <p className="text-tagline-2 text-secondary/60 dark:text-accent/60">{step.stepNumber}</p>
                     <span className={`${step.iconClass} text-primary-500 text-[54px]`}> </span>
@@ -57,7 +65,7 @@ const Process = () => {
                     <p>{step.description}</p>
                   </div>
                 </div>
-              </RevealAnimation>
+              </article>
             ))}
           </div>
         </div>
