@@ -133,6 +133,11 @@ Checked on 2026-12-12 against the repository, the live site and the database. Up
 - `npm run typecheck`, ESLint on the changed files (0 errors, 5 warnings in the check script) and `npm run build` passed.
 - Vercel production `NEXT_PUBLIC_APP_URL` set to `https://persona-smm.vercel.app` on 2026-12-25; it was not the production URL before.
 - Trigger.dev production environment variables set with `trigger.dev env set --env prod` on 2026-12-25. `trigger.dev deploy --env prod` built and uploaded the code, then stopped at billing: org `ORQ8` needs a card on file to unlock the free tier deploy credits. No production task has run yet.
+- Production deploy for commit `c30b773` reached READY (`dpl_HPaxxYZcS96nGP7aqxDsJwNJT6vV`). `GET https://persona-smm.vercel.app/api/health` returned 200 with database `ok`, vault `configured`, search `configured`, model `configured` and trigger `missing` (no production key in Vercel yet).
+- Live onboarding on production with a temporary user and brand: the form finished in 13 seconds. It read the GitHub profile (633 characters) and `https://example.com` (156 characters), saved the LinkedIn link with no text, added 6 proposed claims and 1 boundary row with the links as sources, and reported 2 links read and 1 not read. The free model did not answer, so the direct path ran.
+- Accounts page on production showed both Connect buttons and the production callback URLs. X start returned 307 to `https://x.com/i/oauth2/authorize` with the production callback and `tweet.read tweet.write users.read offline.access`; LinkedIn start reached the LinkedIn authorize page with the production callback and `openid profile w_member_social`. No live connect finished: the X app is not attached to a Project and no test account signed in.
+- Publish on production: an approved draft without a cited source stopped with `checks_failed`; the same draft set to the person's own words with no connected account returned `no_account` and the right message. No real post was sent.
+- The temporary user, brand and draft were deleted.
 
 ## Open items before a public launch
 
