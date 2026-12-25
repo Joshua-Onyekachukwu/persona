@@ -1,6 +1,6 @@
 # Project tracker
 
-The one page to read before you work, and to update after you work. Any agent or person can pick up from here. Last updated: 2026-12-16.
+The one page to read before you work, and to update after you work. Any agent or person can pick up from here. Last updated: 2026-12-25.
 
 ## Where we are
 
@@ -13,41 +13,41 @@ The one page to read before you work, and to update after you work. Any agent or
 | Strategy and goals | Working, version history and change note (2.4) | Monthly check accept path built | — |
 | Weekly plan | Rule plan works, model path wired, rejected topics are left out (3.5) | — | OpenRouter credits |
 | Content and approval | Model drafts with checks, row fallback, citations, source re-check at approval (8.2) | — | Free model daily limit |
-| Calendar (3.6) | Schedule a draft, due runner asks for approval on time, hourly job | Publish API | P9 |
+| Calendar (3.6) | Schedule a draft, due runner checks the draft, runs the gate and publishes through a connected account or asks for approval; hourly job | Live proof with app keys | Owner apps |
 | Research (P8) | Tavily search, 24h cache, people shortlist, stage, next step, pillar watch, injection screen (8.3) | — | — |
 | Follow-ups (4.6) | People with no touch for 10 days, log a touch | — | — |
 | Opportunities (4.7) | Source, reason, pillar, status | — | — |
 | Outreach (4.5) | Message draft waits for approval; never sent by the agent | Send API | P9 |
 | Chat control (P12) | Instruction writes a memory or a versioned pillar change, diff shown | More instruction kinds | — |
 | Activity page | Working, newest first | — | — |
-| Token vault (5.3) | AES-256-GCM, key from env, no plain token in a row or log | OAuth flow | P9 |
-| Reconnect (5.4) | Dead token clears, status `needs_reconnect`, one notice | OAuth flow | P9 |
-| Post metrics (5.6) | Manual numbers on a handed off or published draft | API capture | P9 |
-| Autonomy (P11) | Mode, 11 permissions, limits, quiet hours, pause, audit rule, earned autonomy | Real publish path | P9 |
-| Durable queue (7.2) | Lease, reclaim, retry with backoff, budget stop, pause and resume; `queue-drain` ran on the dev worker | Production key | P10 |
-| Schedules (7.3) | Hourly `scheduled-tick` task, daily line, weekly review, monthly check, due drafts; ran on the dev worker | Production key | P10 |
+| Token vault (5.3) | AES-256-GCM for access and refresh tokens, key from env, no plain token in a row or log; OAuth start and callback for X and LinkedIn | — | — |
+| Reconnect (5.4) | Dead token or rejected refresh clears both tokens, status `needs_reconnect`, one notice | — | — |
+| Post metrics (5.6) | Manual numbers on a handed off or published draft; published drafts store the post URL | API capture | — |
+| Autonomy (P11) | Mode, 11 permissions, limits, quiet hours, pause, audit rule, earned autonomy, publish path behind the gate | — | — |
+| Durable queue (7.2) | Lease, reclaim, retry with backoff, budget stop, pause and resume; `queue-drain` ran on the dev worker | Production deploy (blocked: Trigger.dev card check) | P10 |
+| Schedules (7.3) | Hourly `scheduled-tick` task, daily line, weekly review, monthly check, due drafts; ran on the dev worker | Production deploy (blocked: Trigger.dev card check) | P10 |
 | Run budgets (7.4) | Step, token and time limits; a breach stops the job | — | — |
-| Reports (7.6) | Daily line, weekly review, monthly check page, notices | Mail | Resend |
+| Reports (7.6) | Daily line, weekly review, monthly check page, notices | Mail on hold | Resend deferred |
 | Notifications (7.8) | Dedupe key, one notice per event | — | — |
 | Rate limits (8.4) | Per brand and user, burst rejected | — | — |
-| Onboarding (9.1) | Checklist on the brand page, next step | — | — |
+| Onboarding (9.1) | Checklist on the brand page, next step; profile assistant fills summary, voice notes, sources, proposed claims and boundary memory from a few details and public links (portfolio pages and GitHub profiles are read; LinkedIn and X links are saved but not read) | — | — |
 | Settings (9.4) | Timezone, quiet hours, mail switch, JSON export, delete brand | — | — |
 | Legal (9.7) | Terms, privacy, data deletion pages and footer links | Custom domain | Owner |
 | Health (9.6) | `/api/health` route, backup notes | Restore drill | — |
-| Publishing | Handoff only | X and LinkedIn apps (P9) | Platform approval |
+| Publishing (P9) | OAuth connect, token refresh, publish on X and LinkedIn behind the gate, reconnect on 401; tested against a local mock; handoff stays as fallback | Live connect and post test (callback URLs added) | X app needs a Project; LinkedIn products to confirm |
 | Mobile menu | Flat list, closes on tap and Escape; new pages checked at 390×844 with no horizontal overflow | Check on a real phone | — |
 | Docs | 24 files, one vision | Keep in sync each step | — |
 
 ## In progress
 
-Nothing is half built. The runtime work (2.4, 2.5, 3.5, 3.6, 4.5–4.7, 5.3, 5.4, 5.6, 6.1–6.7, 7.2–7.4, 7.6, 7.8, 8.2–8.4, 9.1–9.4, 9.6, 9.7) is written and passed `scripts/check-p11.ts`. The new pages were viewed in the browser at 1440 and 390 on 2026-12-16. The Trigger tasks `queue-drain` and `scheduled-tick` completed on the dev worker the same day. P9, the production Trigger key, Resend and the Sentry/PostHog keys are still missing.
+Nothing is half built. The runtime work (2.4, 2.5, 3.5, 3.6, 4.5–4.7, 5.3, 5.4, 5.6, 6.1–6.7, 7.2–7.4, 7.6, 7.8, 8.2–8.4, 9.1–9.4, 9.6, 9.7) is written and passed `scripts/check-p11.ts`. P9 OAuth, token refresh and publish are written and passed `scripts/check-p9.ts` against a local mock server. Onboarding link reading passed 39 checks in `scripts/check-onboarding.ts`, including a shared time budget for slow links. The Trigger.dev dev worker runs on project `proj_frdruycwigupvgpvswaf`; production env vars are set, and the prod deploy is blocked by the Trigger.dev card check. X and LinkedIn app keys and callback URLs are saved; a live connect test is next. X API v2 still returned 403 on 2026-12-25 until the app is attached to a Project. Resend, Sentry and PostHog are on hold for now.
 
 ## Running processes
 
 | Process | Command | Port |
 | --- | --- | --- |
 | Next dev | `npm run dev` | 127.0.0.1:3000 |
-| Trigger.dev dev | `npx trigger.dev@4.9.7 dev` | none |
+| Trigger.dev dev | `npx trigger.dev@latest dev` (project `proj_frdruycwigupvgpvswaf`) | none |
 
 Both run in the background. Stop one before you change its config.
 
@@ -58,11 +58,13 @@ Both run in the background. Stop one before you change its config.
 | Supabase URL, keys | Set, live |
 | `OPENROUTER_API_KEY` | Set. Account has no credits; the free model hit its 50-a-day limit on 2026-12-13 and returned 429 |
 | `TAVILY_API_KEY` | Set. Live search and people discovery verified |
-| `CREDENTIAL_ENCRYPTION_KEY` | Set in `.env.local` on 2026-12-15. Add the same value to Vercel before a deploy |
-| `TRIGGER_SECRET_KEY` (dev) | Set in `.env.local` |
-| `TRIGGER_SECRET_KEY` (prod) | Needed before a production deploy |
-| Resend, Sentry, PostHog | Empty |
-| X, LinkedIn client IDs | Empty, app approval needed |
+| `CREDENTIAL_ENCRYPTION_KEY` | Set in `.env.local` and Vercel, 2026-12-25 |
+| `TRIGGER_SECRET_KEY` (dev) | Set in `.env.local` for project `proj_frdruycwigupvgpvswaf`, 2026-12-25 |
+| Trigger.dev prod env vars | Set on 2026-12-25 (Supabase, encryption key, OpenRouter, Tavily, X and LinkedIn) |
+| `TRIGGER_SECRET_KEY` (prod) | Needed after the prod deploy; add it to Vercel production |
+| Resend, Sentry, PostHog | On hold (owner decision, 2026-12-25); empty |
+| X client ID and secret | Set in `.env.local` and Vercel, 2026-12-25. X API v2 returns 403 until the app is attached to a Project; live connect test pending |
+| LinkedIn client ID and secret | Set in `.env.local` and Vercel, 2026-12-25. App is owned by a company page; it posts as the approving member; live connect test pending |
 
 ## Task board
 
@@ -70,14 +72,27 @@ Use `task-list.md` for the full list, `roadmap.md` for the order and `implementa
 
 ### Now
 
-1. P9 Accounts: X and LinkedIn OAuth, then the publish path behind the same gate.
-2. Add the production Trigger key and deploy `queue-drain` and `scheduled-tick`.
+1. Attach the X app to a Project in the X developer portal. Callback URLs are added; run a live connect and post test with test accounts.
+2. Add a card on file in Trigger.dev (org `ORQ8`) to unlock deploy, deploy to production, then create the Production key and add it to Vercel as `TRIGGER_SECRET_KEY`.
 
 ### Next
 
-3. Resend mail for the weekly review and password reset.
-4. Sentry and PostHog.
-5. A restore drill from a Supabase backup.
+3. A restore drill from a Supabase backup.
+4. A custom domain.
+5. OpenRouter credits for paid models.
+
+Resend, Sentry and PostHog are on hold for now (owner decision, 2026-12-25).
+
+### Done on 2026-12-25
+
+- Onboarding profile assistant: a few details and public links fill the summary, voice notes, sources, proposed claims and boundary memory.
+- Onboarding link reading: public pages and GitHub profiles are read through the public GitHub API under one 15 s budget; LinkedIn and X links are saved but not fetched; local and private addresses are refused; page text is scanned for prompt injection and a flagged page is logged and dropped. `scripts/check-onboarding.ts` passed 39 checks against a local mock.
+- Onboarding review: a slow link stops at the shared 15 s budget (a test with a 1.5 s budget returned in about 1.5 s and kept the other link); the model stops at 25 s; the page sets `maxDuration = 60`; a flagged page no longer reaches the GitHub facts path or stores its text.
+- Vercel production `NEXT_PUBLIC_APP_URL` set to `https://persona-smm.vercel.app`. Trigger.dev prod env vars set; prod deploy blocked by the card check.
+- P9: migration 0009 added encrypted refresh tokens and `external_id`; OAuth start and callback for X and LinkedIn; refresh sweep and refresh before publish; publish path behind the draft checks and the permission gate; approval triggers publish; Publish button on approved drafts; due runner publishes or asks; reconnect clears both tokens. `scripts/check-p9.ts` passed 38 checks against a local mock server.
+- Trigger.dev moved to project `proj_frdruycwigupvgpvswaf`; packages pinned to `4.9.10`; the dev worker was ready and `persona-check` completed.
+- X and LinkedIn app keys saved in `.env.local`; client secrets and the encryption key added to Vercel. X API v2 returned 403 until the app is attached to a Project.
+- Sentry, PostHog and Resend put on hold by owner decision.
 
 ### Done on 2026-12-16
 
@@ -104,6 +119,8 @@ Billing, second brand switch, more platforms, embeddings, reviewer role.
 | 2026-12-15 | A strategy save copies the old row into `strategy_versions` first | `database.md` |
 | 2026-12-15 | A due draft asks for approval; it never claims a publish without an API | `reporting.md` |
 | 2026-12-15 | A rejection writes a lesson memory; the plan leaves that topic out | `autonomy.md` |
+| 2026-12-25 | Onboarding reads public links; LinkedIn and X links are saved but not read | `decisions.md` |
+| 2026-12-25 | Sentry, PostHog and Resend are on hold | `decisions.md` |
 
 ## How to work here
 
@@ -127,6 +144,7 @@ Run `node scripts/apply-migration.mjs <file>`. The direct database host is IPv6 
 | `0006_draft_source_rows.sql` | `draft_source` allows `rows` | 2026-12-13 |
 | `0007_agent_changes.sql` | Chat instruction and diff | 2026-12-13 |
 | `0008_agent_runtime.sql` | Strategy versions, settings, permissions, queue, metrics, reports, rate events, schedule and reconnect columns | 2026-12-15 |
+| `0009_oauth_tokens.sql` | `connected_accounts` refresh token columns and `external_id` | 2026-12-25 |
 
 No new migration for memory edit. `superseded_by` is from `0004`.
 
@@ -134,15 +152,17 @@ No new migration for memory edit. `superseded_by` is from `0004`.
 
 | Check | Command | Result |
 | --- | --- | --- |
+| Onboarding fill | `npx tsx scripts/check-onboarding.ts` | 36 checks passed on 2026-12-25: public page and GitHub link reading, LinkedIn skip, private address refusal, injection screen, direct fill, model reply parser, sources and links, proposed claims, boundary memory, duplicate skip, live path fallback |
+| P9 OAuth and publish | `npx tsx scripts/check-p9.ts` | 38 checks passed on 2026-12-25 against a local mock: PKCE and state cookie, X and LinkedIn exchange, encrypted access and refresh tokens, X and LinkedIn publish, duplicate guard, gate blocks, rate limit, refresh sweep, refresh rotation, reconnect clears both tokens, due runner stays honest |
 | P7 search and fallback | `npx tsx scripts/check-p7.ts` | Phrase found; fallback cites the row; all checks pass; an unsourced number fails |
 | P8 research | `npx tsx scripts/check-p8.ts` | 8 results; second call cached; 8 people with a source and a reason; watch ran twice with one search; page read shows 8 for the pillar; stage save and update work; a missing person is rejected |
 | P12 chat | `npx tsx scripts/check-p12.ts <brandId> "RAG evaluations"` | Pillar added; next plan uses it; diff recorded |
 | Runtime P8–P14 | `npx tsx scripts/check-p11.ts` | 61 checks passed on 2026-12-16: strategy versions, vault and reconnect, queue lease/retry/reclaim/pause, budget stop, gate ask/platform/quiet/limit/pause, earned autonomy, notice dedupe, injection log, rate limit, rejection lesson, source re-check, reports, metrics, follow-ups, opportunities, outreach, due runner, calendar |
 | P8 research | `npx tsx scripts/check-p8.ts` | Pass on 2026-12-16 after the injection screen: live search, cache, people rows, stage save and watch cache |
-| Typecheck | `npm run typecheck` | Pass, 2026-12-16 |
-| Lint | `npm run lint` | 0 errors, 54 warnings, 2026-12-16; `.trigger/**` is ignored |
-| Build | `npm run build` | Pass, 2026-12-16; new routes listed |
-| Trigger worker | `npx trigger.dev@4.9.7 dev` | `queue-drain` success; `scheduled-tick` success, enqueued and drained `schedule_due` in one tick, 2026-12-16 |
+| Typecheck | `npm run typecheck` | Pass, 2026-12-25 |
+| Lint | `npm run lint` | 0 errors, 54 warnings, 2026-12-16; `.trigger/**` is ignored. Changed onboarding files: 0 errors on 2026-12-25 |
+| Build | `npm run build` | Pass, 2026-12-25; `/dashboard/brands/[id]/onboarding` route listed |
+| Trigger worker | `npx trigger.dev@latest dev` | New project `proj_frdruycwigupvgpvswaf`, CLI 4.9.10; worker ready and `persona-check` completed on 2026-12-25. Earlier worker ran `queue-drain` and `scheduled-tick` on 2026-12-16 |
 | New pages | Browser at 1440 and 390 | Brand home, autonomy, settings, reports, calendar, accounts, opportunities, strategy, research, draft and handoff pages render; no horizontal overflow at 390; account page has no plain token |
 | Keyboard | Browser on login | Tab order, labels and focus outline work; password reset and authenticated forms keep native controls |
 | Memory page | Browser at 1440 | Rows, badges, search and remove shown |
@@ -155,6 +175,9 @@ Screenshots: `.preview/p7-memory.png`, `.preview/p8-research.png`, `.preview/p12
 
 | Date | Change |
 | --- | --- |
+| 2026-12-25 | Onboarding link reading: public pages and GitHub public API; LinkedIn and X saved but not read; private addresses refused; injection screen; 36 checks passed. Credentials saved in `.env.local` (X, LinkedIn, Trigger dev key) and Vercel. Trigger.dev moved to `proj_frdruycwigupvgpvswaf`, packages 4.9.10, `persona-check` completed. Sentry, PostHog and Resend on hold |
+| 2026-12-25 | P9 OAuth and publish: X PKCE and LinkedIn OAuth start and callback routes, encrypted refresh token storage (migration 0009), token refresh sweep and pre-publish refresh, publish path behind checks and gate, approval triggers publish, Publish button, reconnect clears both tokens, mock-server check script |
+| 2026-12-25 | Onboarding profile assistant: `/onboarding` page and form for personal, company and community brands; writes summary, voice notes, answer source, link sources, proposed claims and boundary memory; model path with direct fallback; `check-onboarding.ts` passed 22 checks |
 | 2026-12-16 | Landing: hero preview card replaced by generated abstract art; LandingMotion adds scroll flow to every section; copy, numbers and FAQ answers refreshed |
 | 2026-12-16 | Browser pass at 1440 and 390 on the new pages; Trigger `queue-drain` and `scheduled-tick` ran on the dev worker; tick job time fixed; eslint ignores `.trigger`; check-p11 (61) and check-p8 reran |
 | 2026-12-15 | Runtime batch: strategy versions, monthly check, rejection lesson, calendar and due runner, outreach, follow-ups, opportunities, token vault and reconnect, post metrics, autonomy gate and settings, durable queue, budgets, reports, notices, injection screen, rate limits, onboarding, settings, export, legal pages, health route, Trigger jobs |

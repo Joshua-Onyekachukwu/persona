@@ -14,8 +14,22 @@ export type AccountRow = {
   paused: boolean;
   scopes: string[];
   expires_at: string | null;
+  external_id?: string | null;
   last_error: string | null;
   last_checked_at: string | null;
+};
+
+export type AccountAuth = {
+  id: string;
+  platform: 'x' | 'linkedin';
+  handle: string | null;
+  status: string;
+  paused: boolean;
+  scopes: string[];
+  expiresAt: string | null;
+  externalId: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
 };
 
 type Sealed = { ciphertext: string; iv: string; tag: string };
@@ -71,32 +85,54 @@ export function openToken(sealed: Sealed): string | { error: string } {
 export async function saveAccountToken(
   db: Db,
   brandId: string,
-  input: { platform: 'x' | 'linkedin'; handle: string; token: string; scopes?: string[]; expiresAt?: string | null },
+  input: {
+    platform: 'x' | 'linkedin';
+    handle: string;
+    token: string;
+    refreshToken?: string | null;
+    scopes?: string[];
+    expiresAt?: string | null;
+    externalId?: string | null;
+  },
 ): Promise<{ account?: AccountRow; error?: string }> {
   const sealed = sealToken(input.token);
   if ('error' in sealed) {
     return { error: sealed.error };
   }
 
+  const row: Record<string, unknown> = {
+    brand_id: brandId,
+    platform: input.platform,
+    handle: input.handle,
+    token_ciphertext: sealed.ciphertext,
+    token_iv: sealed.iv,
+    token_tag: sealed.tag,
+    scopes: input.scopes ?? [],
+    status: 'active',
+    paused: false,
+    last_error: null,
+    expires_at: input.expiresAt ?? null,
+  };
+
+  if (input.refreshToken) {
+    const refreshSealed = sealToken(input.refreshToken);
+    if ('error' in refreshSealed) {
+      return { error: refreshSealed.error };
+    }
+    row.refresh_ciphertext = refreshSealed.ciphertext;
+    row.refresh_iv = refreshSealed.iv;
+    row.refresh_tag = refreshSealed.tag;
+  }
+  if (input.externalId !== undefined) {
+    row.external_id = input.externalId;
+  }
+
   const { data, error } = await db
     .from('connected_accounts')
-    .upsert(
-      {
-        brand_id: brandId,
-        platform: input.platform,
-        handle: input.handle,
-        token_ciphertext: sealed.ciphertext,
-        token_iv: sealed.iv,
-        token_tag: sealed.tag,
-        scopes: input.scopes ?? [],
-        status: 'active',
-        paused: false,
-        last_error: null,
-        expires_at: input.expiresAt ?? null,
-      },
-      { onConflict: 'brand_id,platform,handle' },
+    .upsert(row, { onConflict: 'brand_id,platform,handle' })
+    .select(
+      'id, brand_id, platform, handle, status, paused, scopes, expires_at, external_id, last_error, last_checked_at',
     )
-    .select('id, brand_id, platform, handle, status, paused, scopes, expires_at, last_error, last_checked_at')
     .single();
 
   if (error || !data) {
@@ -134,6 +170,114 @@ export async function readAccountToken(db: Db, brandId: string, accountId: strin
   return { token: opened };
 }
 
+// Opens the access and refresh tokens for one server-side caller. The caller
+// must already have checked the brand gate.
+export async function readAccountAuth(
+  db: Db,
+  brandId: string,
+  accountId: string,
+): Promise<{ auth?: AccountAuth; error?: string }> {
+  const { data } = await db
+    .from('connected_accounts')
+    .select(
+      'id, platform, handle, status, paused, scopes, expires_at, external_id, token_ciphertext, token_iv, token_tag, refresh_ciphertext, refresh_iv, refresh_tag',
+    )
+    .eq('id', accountId)
+    .eq('brand_id', brandId)
+    .maybeSingle();
+
+  if (!data) {
+    return { error: 'Account not found for this brand.' };
+  }
+  if (data.status !== 'active') {
+    return { error: 'The account needs a reconnect.' };
+  }
+  if (data.platform !== 'x' && data.platform !== 'linkedin') {
+    return { error: 'This account platform is not supported.' };
+  }
+
+  let accessToken: string | null = null;
+  let refreshToken: string | null = null;
+
+  if (data.token_ciphertext && data.token_iv && data.token_tag) {
+    const opened = openToken({
+      ciphertext: data.token_ciphertext as string,
+      iv: data.token_iv as string,
+      tag: data.token_tag as string,
+    });
+    if (typeof opened !== 'string') {
+      return { error: opened.error };
+    }
+    accessToken = opened;
+  }
+  if (data.refresh_ciphertext && data.refresh_iv && data.refresh_tag) {
+    const opened = openToken({
+      ciphertext: data.refresh_ciphertext as string,
+      iv: data.refresh_iv as string,
+      tag: data.refresh_tag as string,
+    });
+    if (typeof opened !== 'string') {
+      return { error: opened.error };
+    }
+    refreshToken = opened;
+  }
+  if (!accessToken && !refreshToken) {
+    return { error: 'No token is stored for this account.' };
+  }
+
+  return {
+    auth: {
+      id: data.id as string,
+      platform: data.platform,
+      handle: (data.handle as string | null) ?? null,
+      status: data.status as string,
+      paused: Boolean(data.paused),
+      scopes: (data.scopes as string[] | undefined) ?? [],
+      expiresAt: (data.expires_at as string | null) ?? null,
+      externalId: (data.external_id as string | null) ?? null,
+      accessToken,
+      refreshToken,
+    },
+  };
+}
+
+// Replaces the access token after a refresh and rotates the refresh token when
+// the platform sends a new one. A missing refresh token keeps the old row.
+export async function updateAccountTokens(
+  db: Db,
+  brandId: string,
+  accountId: string,
+  input: { token: string; refreshToken?: string; expiresAt?: string | null },
+): Promise<{ error?: string }> {
+  const sealed = sealToken(input.token);
+  if ('error' in sealed) {
+    return { error: sealed.error };
+  }
+  const patch: Record<string, unknown> = {
+    token_ciphertext: sealed.ciphertext,
+    token_iv: sealed.iv,
+    token_tag: sealed.tag,
+    expires_at: input.expiresAt ?? null,
+    last_error: null,
+    last_checked_at: new Date().toISOString(),
+  };
+  if (input.refreshToken) {
+    const refreshSealed = sealToken(input.refreshToken);
+    if ('error' in refreshSealed) {
+      return { error: refreshSealed.error };
+    }
+    patch.refresh_ciphertext = refreshSealed.ciphertext;
+    patch.refresh_iv = refreshSealed.iv;
+    patch.refresh_tag = refreshSealed.tag;
+  }
+  const { error } = await db
+    .from('connected_accounts')
+    .update(patch)
+    .eq('id', accountId)
+    .eq('brand_id', brandId);
+  return error ? { error: error.message } : {};
+}
+
 // A dead token or a 401/403 pauses the account and asks the person to
 // reconnect. The old token is removed at the same time.
 export async function markNeedsReconnect(
@@ -149,6 +293,9 @@ export async function markNeedsReconnect(
       token_ciphertext: null,
       token_iv: null,
       token_tag: null,
+      refresh_ciphertext: null,
+      refresh_iv: null,
+      refresh_tag: null,
       last_error: reason.slice(0, 300),
       last_checked_at: new Date().toISOString(),
     })
@@ -195,6 +342,9 @@ export async function disconnectAccount(db: Db, brandId: string, accountId: stri
       token_ciphertext: null,
       token_iv: null,
       token_tag: null,
+      refresh_ciphertext: null,
+      refresh_iv: null,
+      refresh_tag: null,
       paused: true,
     })
     .eq('id', accountId)
@@ -219,7 +369,9 @@ export async function setAccountPaused(
 export async function listAccounts(db: Db, brandId: string): Promise<AccountRow[]> {
   const { data } = await db
     .from('connected_accounts')
-    .select('id, brand_id, platform, handle, status, paused, scopes, expires_at, last_error, last_checked_at')
+    .select(
+      'id, brand_id, platform, handle, status, paused, scopes, expires_at, external_id, last_error, last_checked_at',
+    )
     .eq('brand_id', brandId)
     .order('created_at', { ascending: true });
   return (data ?? []) as AccountRow[];

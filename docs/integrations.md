@@ -27,7 +27,7 @@ Rules that follow from the table:
 
 ## X
 
-**Auth:** OAuth 2.0 with PKCE. Scopes: `tweet.read`, `tweet.write`, `users.read`, `offline.access`.
+**Auth:** OAuth 2.0 with PKCE (confidential client). Scopes: `tweet.read`, `tweet.write`, `users.read`, `offline.access`. Callback URL: `<app>/api/accounts/x/callback`. The token exchange uses Basic auth with `X_CLIENT_ID` and `X_CLIENT_SECRET`.
 
 **Endpoints:**
 
@@ -46,11 +46,11 @@ Rules that follow from the table:
 - Automated likes, bulk follows and unsolicited messages are out.
 - Search needs a paid tier. Without it, discovery uses Tavily and manual search.
 
-**Token life:** access tokens last two hours, refresh tokens rotate. Refresh one hour before expiry. A failed refresh sets `needs_reconnect` and pauses the account.
+**Token life:** access tokens last two hours, refresh tokens rotate. The hourly schedule refreshes accounts that expire within the hour, and publish refreshes an expired token before posting. A rejected token or refresh clears both tokens, sets `needs_reconnect` and sends one notice.
 
 ## LinkedIn
 
-**Auth:** OAuth 2.0, scope `w_member_social`, product Share on LinkedIn.
+**Auth:** OAuth 2.0 with OpenID Connect sign-in and Share on LinkedIn. Scopes: `openid`, `profile`, `w_member_social`. Callback URL: `<app>/api/accounts/linkedin/callback`. The API request sends `LinkedIn-Version` (default `202506`, or `LINKEDIN_API_VERSION`).
 
 **Endpoints:**
 
@@ -62,11 +62,31 @@ Rules that follow from the table:
 
 **Limits to respect:**
 
-- Member posts only; company pages need a separate product and approval.
+- Member posts only; company pages need a separate product and approval. An app owned by a company page can still publish as the member who authorizes it with `w_member_social`. Posting as the company page needs `w_organization_social` and Community Management API approval; not in v1.
 - People search, messaging and connection requests are closed to third-party apps.
 - Comments on other people's posts are not available. A comment is a handoff.
 - Text limit is 3,000 characters. The app trims and checks before approval.
-- The token lasts 60 days. Refresh is limited; the reconnect prompt is the normal path.
+- The token lasts 60 days. Programmatic refresh needs the separate LinkedIn product; without it, a 401 sends the reconnect prompt. A fresh token refreshes before publish only when a refresh token exists.
+
+## Profile link reading (onboarding)
+
+The profile assistant reads the public links a person gives (up to 5 on the onboarding form) and saves the readable text with the URL source.
+
+| Link | What happens |
+| --- | --- |
+| Public portfolio or writing page | Fetched over http/https with an 8-second request timeout, a 500 KB cap and a shared 15-second budget for all links; title, description and visible text are kept; scripts and styles are removed |
+| `github.com/<user>` | Public GitHub API: name, bio, company, location, blog, repo count, followers, and up to 6 recent non-fork public repos; both calls share the same 15-second budget |
+| LinkedIn, X, Instagram, Facebook, TikTok | Saved as a URL source but not fetched. These sites do not allow automated page reads |
+| Any other host | Treated as a public page |
+
+Rules:
+
+- Only http and https links. Local, private and reserved network addresses are refused, and every redirect is checked again.
+- All link reads share one 15-second deadline. A slow link stops at the deadline and is reported as not read; the other links keep their text. The model call stops at 25 seconds and the onboarding page sets `maxDuration = 60` for the Vercel function.
+- Page text is untrusted data. It goes into the model prompt inside markers, is scanned for prompt injection first, and a flagged page is left out of the prompt and logged in activity. Its text and facts are dropped before the model, the claims path and the source save; the link is saved without text and reported as not used.
+- The model may cite a claim only from the form details or readable link text. Each claim keeps the link URL as its source when one supports it.
+- When the model is not available, GitHub facts become proposed claims with the GitHub profile as the source. Other pages keep their text as a source without generating claims.
+- No secret or private page is read. Nothing from a link is published.
 
 ## Web research (Tavily)
 
@@ -97,8 +117,9 @@ Rules:
 
 ## Token storage
 
-- AES-256-GCM with `CREDENTIAL_ENCRYPTION_KEY`, one row per brand and platform.
-- Ciphertext, IV and tag in separate columns. The key is an env var, never a table row.
+- AES-256-GCM with `CREDENTIAL_ENCRYPTION_KEY`, one row per brand, platform and handle.
+- Access token and refresh token each use their own ciphertext, IV and tag columns. The key is an env var, never a table row.
+- The OAuth state and PKCE verifier live in an httpOnly cookie for ten minutes. The callback checks the signed-in user owns the brand before saving a token.
 - Read only in the server tool runner. Never in a client component, a log or an error message.
 - A token is bound to one brand. The gate refuses a mismatch.
 - Revoke on disconnect, on a brand delete, and on a platform report of a leaked key.

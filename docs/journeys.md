@@ -9,6 +9,7 @@ The four journeys that decide whether the product works. Each step names what th
 | 1 | Signs up | — | Auth |
 | 2 | Names the brand | Creates the brand, mode `supervised` | Dashboard |
 | 3 | Answers 6 questions: role, work, proof, audience, goal, boundaries | Turns answers into claims and memory rows, each with a source | Profile |
+| 3a | Or uses the Profile assistant: a few details on one screen | Writes summary and voice notes, saves the answers as a source, proposes claims and saves boundary rows | Profile assistant |
 | 4 | Connects one account | Stores an encrypted token, reads the handle | Accounts |
 | 5 | Accepts or edits the strategy | Proposes positioning, 3 pillars, 2 audiences, 1 goal | Strategy |
 | 6 | Turns on the first week | Builds 3 to 7 tasks with a reason each | Plan |

@@ -14,7 +14,9 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | 1.6 | Memory rows with full-text search | Done | A search for a phrase returns the saved fact |
 | 1.7 | Context builder with five purposes | Done | Plan, draft, reply, report and chat each get their own context |
 | 1.8 | Memory UI with source and history | Done | A person can see, add, edit and remove a memory row; an edited row keeps the old one as superseded |
-| 1.9 | Password reset mail | Blocked (Resend) | A reset link arrives and works |
+| 1.9 | Password reset mail | On hold (Resend deferred) | A reset link arrives and works |
+| 1.10 | Onboarding profile assistant | Done | A few details fill the summary, voice notes, a source, proposed claims and boundary memory for a personal, company or community brand |
+| 1.11 | Public link reading in onboarding | Done | A public page and a GitHub profile fill link sources under one 15 s budget; LinkedIn and X links are saved but not read; private addresses are refused; a flagged page is logged and not used |
 
 ## 2. Strategy and direction
 
@@ -36,7 +38,7 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | 3.3 | Model-written briefs and drafts | Done (model limited) | A draft uses memory and cites the claim |
 | 3.4 | Draft checks: length, facts, topics, duplicate | Done | A blocked draft cannot reach approval |
 | 3.5 | Plan learns from last week | Done | A rejected topic does not return |
-| 3.6 | Calendar and due publishing | Done (asks; publish needs P9) | A due draft publishes or asks on time |
+| 3.6 | Calendar and due publishing | Done (publishes when keys and an account exist; otherwise asks) | A due draft publishes or asks on time |
 | 3.7 | Draft from a task with versions | Done | Each save raises the version |
 | 3.8 | Approval request and decision record | Done | Decision row, status and audit line |
 | 3.9 | Copy and mark as handed off | Done | Text copies, status `handoff`, audit line |
@@ -57,8 +59,8 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
-| 5.1 | X OAuth app and token refresh | Blocked (owner) | A test account connects and posts |
-| 5.2 | LinkedIn app, `w_member_social` | Blocked (owner) | A test account connects and posts |
+| 5.1 | X OAuth app and token refresh | Built; keys and callback URL saved, live connect test pending (X app not attached to a Project) | A test account connects and posts |
+| 5.2 | LinkedIn app, `w_member_social` | Built; keys and callback URL saved, live connect test pending | A test account connects and posts |
 | 5.3 | Token vault, AES-256-GCM | Done | No plain token in any table or log |
 | 5.4 | Reconnect flow | Done (manual token save) | A dead token pauses the account and asks |
 | 5.5 | Capability table used by the plan | Done | The plan respects open and closed actions |
@@ -81,13 +83,13 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
 | 7.1 | Activity page with every recorded event | Done | Runs, requests, decisions, handoffs and audit rows, newest first |
-| 7.2 | Durable queue with lease and retry | Done (ran on the dev worker; production key needed) | A killed worker resumes without a duplicate |
-| 7.3 | Scheduled daily and weekly runs | Done (ran on the dev worker; production key needed) | A run happens with no browser open |
-| 7.3a | Trigger.dev wiring and one test task | Done | `persona-check` succeeded on the dev worker |
+| 7.2 | Durable queue with lease and retry | Done on the dev worker; production deploy blocked (Trigger.dev org needs a card on file) | A killed worker resumes without a duplicate |
+| 7.3 | Scheduled daily and weekly runs | Done on the dev worker; production deploy blocked (Trigger.dev org needs a card on file) | A run happens with no browser open |
+| 7.3a | Trigger.dev wiring and one test task | Done in dev: project `proj_frdruycwigupvgpvswaf`, `persona-check` completed 2026-12-25; production prod env vars set; prod deploy built and uploaded, blocked by the card check | `persona-check` succeeded on the dev worker |
 | 7.4 | Run budgets | Done | A run stops at the step and token limit |
 | 7.5 | Chat thread per brand | Done | A message changes a plan and shows the diff |
 | 7.6 | Daily line and weekly review page | Done | The week is readable in one screen |
-| 7.7 | Weekly mail | Blocked (Resend) | One mail arrives with the review |
+| 7.7 | Weekly mail | On hold (Resend deferred) | One mail arrives with the review |
 | 7.8 | Notifications for decisions, failures, reports | Done | A notice appears once, not twice |
 
 ## 8. Safety and compliance
@@ -106,25 +108,26 @@ Every task between here and an autonomous brand manager. `Done` means it works a
 | # | Task | State | Done when |
 | --- | --- | --- | --- |
 | 9.1 | Onboarding checklist | Done | A new brand sees the next step |
+| 9.1a | Profile assistant (AI fill) | Done | A few details fill the profile; claims wait for acceptance |
 | 9.2 | Empty and error states | Done | No page shows a blank panel |
 | 9.3 | Mobile and keyboard pass | Done (new pages checked at 390px; tab order and labels checked) | Every page works at 390px and without a mouse |
 | 9.4 | Settings: timezone, quiet hours, delete | Done | A person can remove their data |
-| 9.5 | Sentry and PostHog | Blocked (keys) | An error and a funnel event arrive |
+| 9.5 | Sentry and PostHog | On hold (deferred by owner) | An error and a funnel event arrive |
 | 9.6 | Backups, restore, uptime | Partly: script, health route and doc done; restore drill and alert not run | A restore works and an alert fires |
 | 9.7 | Legal pages and custom domain | Partly: legal pages done; custom domain not started | Terms, privacy, deletion and a domain exist |
 | 9.8 | Pricing and billing | After v1 | A person can pay and limits apply |
 
 ## The MVP definition of done
 
-1. Sign up, brand, connected account. **Sign up and brand done. Account blocked.**
+1. Sign up, brand, connected account. **Sign up and brand done. Account OAuth path built; keys and callback URL saved; live connect test pending (X app not attached to a Project).**
 2. Strategy and a weekly plan with a reason per task. **Done from saved rows.**
 3. Research returns real sources. **Done.**
 4. A model-written draft passes the checks. **Path built; the free model is rate-limited.**
-5. One draft published through the API, or handed off. **Handoff done. API blocked.**
+5. One draft published through the API, or handed off. **Handoff done. API path built and passed mock checks; keys and callback URL saved; live connect test pending.**
 6. A rejection changes the next plan. **Done.**
-7. Weekly review page and mail. **Page done; mail blocked on Resend.**
+7. Weekly review page and mail. **Page done; mail on hold (Resend deferred).**
 8. A chat message changes the topic focus. **Done.**
 9. Pause stops the next run without losing work. **Done.**
-10. Every public action traces to a permission and a decision. **Done in code; real publish path blocked on P9.**
+10. Every public action traces to a permission and a decision. **Done in code; real publish path waits on the live connect test.**
 
-Steps 1 (partly), 2, 5 (handoff) and 10 (decisions) work today. The rest is the build between here and the MVP.
+Steps 1 (OAuth built, keys missing), 2, 5 (handoff works; API path built) and 10 (decisions) work today. The rest is the build between here and the MVP.

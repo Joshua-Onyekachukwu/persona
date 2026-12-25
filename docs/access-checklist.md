@@ -15,6 +15,12 @@ Ask for a credential only when its phase starts. Never send a secret in chat; pu
 | Database migration 0001 | Applied to the Supabase project |
 | `OPENROUTER_API_KEY`, both model names | `.env.local` and Vercel, 2026-12-12. Key valid; account has no credits |
 | `TAVILY_API_KEY` | `.env.local`, Vercel and the `tvly` CLI, 2026-12-12. Live search verified |
+| `CREDENTIAL_ENCRYPTION_KEY` | `.env.local` (2026-12-15) and Vercel (2026-12-25), all three targets |
+| X developer app: client ID and secret | `.env.local` and Vercel, 2026-12-25 |
+| X bearer token, user access token and refresh token | `.env.local` only, 2026-12-25. Kept for manual API checks; the app uses the OAuth connect flow |
+| LinkedIn developer app owned by a company page: client ID and secret | `.env.local` and Vercel, 2026-12-25 |
+| Trigger.dev project `proj_frdruycwigupvgpvswaf` API key (Development) | `.env.local`, 2026-12-25. Dev worker connected and `persona-check` completed. Production environment variables set on 2026-12-25 |
+| X and LinkedIn callback URLs | Added to the apps by the owner on 2026-12-25: `https://persona-smm.vercel.app/api/accounts/{x,linkedin}/callback` |
 
 ## Missing, needed now
 
@@ -23,32 +29,40 @@ These block real planning and content. Nothing is mocked in their place.
 | Item | Why | Effort |
 | --- | --- | --- |
 | OpenRouter credits | Paid model for drafts and plans | Minutes, card payment |
-| X developer app | Publish, follow | Days, review by X |
-| LinkedIn developer app | Member posts | Days to weeks |
+| X app attached to a Project | X API v2 still returned 403 on 2026-12-25 after the callback URL was added: keys and tokens must come from an app attached to a Project in the X developer portal | Minutes, owner only |
 
-## Missing, needed for publishing
+## Publishing keys present, live test pending
 
-| Item | Why | Lead time |
-| --- | --- | --- |
-| X developer app: OAuth 2.0 client ID and secret, write access | Publish posts and replies | Days, review by X |
-| LinkedIn developer app: client ID and secret, Share on LinkedIn product | Publish member posts | Days to weeks, review by LinkedIn |
+| Item | State |
+| --- | --- |
+| X OAuth 2.0 callback URL | Added on 2026-12-25 (`https://persona-smm.vercel.app/api/accounts/x/callback` and the local URL). Connect a test account once the app is attached to a Project |
+| X app write access and OAuth 2.0 scopes | Confirm `tweet.read tweet.write users.read offline.access` and that the app is attached to a Project |
+| LinkedIn callback URL and products | Added on 2026-12-25; confirm Share on LinkedIn and Sign In with LinkedIn using OpenID Connect |
+| LinkedIn company page posting | Not in v1. The app posts as the member who authorizes it (`w_member_social`). Posting as the page needs `w_organization_social` and Community Management API approval |
 
 No GitHub app is needed. Persona supports X and LinkedIn only.
 
-## Missing, needed for background runs and hardening
+## Missing, needed for background runs
 
 | Item | Why | Effort |
 | --- | --- | --- |
-| `TRIGGER_SECRET_KEY` | Weekly job, retries, reports | Minutes, free tier |
-| `RESEND_API_KEY` and a verified sender domain | Plan and approval mail | Minutes, then DNS |
-| `SENTRY_DSN` | Error tracking | Minutes, free tier |
-| `NEXT_PUBLIC_POSTHOG_KEY` | Funnel and product events | Minutes, free tier |
+| Trigger.dev card verification | Production deploy is blocked: org `ORQ8` needs a card on file to unlock the free tier deploy credits. Add it at https://cloud.trigger.dev/orgs/orq8-78f1/select-plan/card, then run `npx trigger.dev@latest deploy --env prod` | Minutes, owner only |
+| `TRIGGER_SECRET_KEY` (Production) | Put it in Vercel production after the deploy, so `/api/health` shows Trigger configured and the app can trigger tasks | Minutes |
+
+The production worker environment variables are set on 2026-12-25 (Supabase, encryption key, OpenRouter, Tavily, X and LinkedIn).
+
+## On hold for now (owner decision, 2026-12-25)
+
+| Item | Note |
+| --- | --- |
+| `RESEND_API_KEY` and a verified sender domain | Weekly mail and password reset mail stay off |
+| `SENTRY_DSN` | Error tracking stays off |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Product analytics stays off |
 
 ## Can be generated locally
 
 | Item | Note |
 | --- | --- |
-| `CREDENTIAL_ENCRYPTION_KEY` | 32 random bytes, base64. Needed before the first platform token is stored. |
 | `NEXT_PUBLIC_APP_URL` | Set to the production URL, then to the custom domain. |
 
 ## Rules

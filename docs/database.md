@@ -14,6 +14,7 @@ Postgres on Supabase. Auth lives in `auth.users`. App data lives in `public`. Ev
 | `0006_draft_source_rows.sql` | `draft_source` allows `rows` | Yes |
 | `0007_agent_changes.sql` | chat instruction and diff | Yes |
 | `0008_agent_runtime.sql` | strategy versions, settings, permissions, queue, metrics, reports, rate events, schedule and reconnect columns | Yes (2026-12-15) |
+| `0009_oauth_tokens.sql` | `connected_accounts.refresh_ciphertext`, `refresh_iv`, `refresh_tag`, `external_id` | Yes (2026-12-25) |
 
 ## Tenancy
 
@@ -77,6 +78,7 @@ Every policy uses `owns_brand(brand_id)`. The service role bypasses RLS, so serv
 | `opportunities.reason`, `opportunities.pillar` | Why an opportunity fits | Source link is `source_url` |
 | `content_items.scheduled_for`, `content_items.person_id` | Calendar and outreach recipient | Index `(brand_id, scheduled_for)` |
 | `connected_accounts.paused`, `last_error`, `last_checked_at` | Pause and reconnect state | Token columns stay encrypted |
+| `connected_accounts.refresh_ciphertext`, `refresh_iv`, `refresh_tag`, `external_id` | Encrypted refresh token and platform member id (X user id, LinkedIn sub) | Cleared with the access token on reconnect and disconnect |
 
 RLS is on for every new table with `owner_all` using `owns_brand(brand_id)`. Existing brands were seeded with `brand_settings` and 11 `action_permissions` rows.
 

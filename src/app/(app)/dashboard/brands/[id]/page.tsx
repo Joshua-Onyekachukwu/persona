@@ -41,7 +41,7 @@ const sections: BrandSection[] = [
   },
   {
     title: 'Content',
-    body: 'Drafts, versions and the approval record. Approved text becomes a post or a manual handoff.',
+    body: 'Drafts, versions and the approval record. An approved post publishes through the connected account, or becomes a manual handoff.',
     action: 'Open content',
     href: 'content',
   },
@@ -83,7 +83,7 @@ const sections: BrandSection[] = [
   },
   {
     title: 'Accounts',
-    body: 'Connect X or LinkedIn. The token is encrypted on the server and never shown in the browser.',
+    body: 'Connect X or LinkedIn with OAuth. Tokens are encrypted on the server and never shown in the browser.',
     action: 'Open accounts',
     href: 'accounts',
   },
@@ -225,13 +225,20 @@ export default async function BrandPage({ params }: { params: Promise<{ id: stri
               {doneCount} of {steps.length} steps done. Each step reads a saved row; nothing is marked done by hand.
             </p>
           </div>
-          {nextStep ? (
-            <Link href={`/dashboard/brands/${brand.id}/${nextStep.href}`} className="btn btn-primary btn-sm dark:hover:btn-white">
-              <span>Next: {nextStep.label}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/dashboard/brands/${brand.id}/onboarding`}
+              className="btn btn-white btn-sm dark:btn-transparent">
+              <span>Fill profile with AI</span>
             </Link>
-          ) : (
-            <span className="badge badge-green">Every step is done</span>
-          )}
+            {nextStep ? (
+              <Link href={`/dashboard/brands/${brand.id}/${nextStep.href}`} className="btn btn-primary btn-sm dark:hover:btn-white">
+                <span>Next: {nextStep.label}</span>
+              </Link>
+            ) : (
+              <span className="badge badge-green">Every step is done</span>
+            )}
+          </div>
         </div>
         <ul className="mt-5 grid gap-2 sm:grid-cols-2">
           {steps.map((step) => (

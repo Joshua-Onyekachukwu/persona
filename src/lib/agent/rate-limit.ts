@@ -13,6 +13,7 @@ export const rateLimits: Record<string, RateRule> = {
   plan: { limit: 10, windowMs: 60 * MINUTE },
   chat: { limit: 60, windowMs: 60 * MINUTE },
   publish: { limit: 20, windowMs: 60 * MINUTE },
+  onboarding: { limit: 10, windowMs: 60 * MINUTE },
 };
 
 export type RateResult = {

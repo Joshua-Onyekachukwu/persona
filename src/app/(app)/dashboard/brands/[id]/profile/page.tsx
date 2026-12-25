@@ -40,17 +40,24 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-10">
-      <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Link
+            href={`/dashboard/brands/${brand.id}`}
+            className="text-tagline-2 text-secondary/50 dark:text-accent/50 hover:text-primary-500">
+            ← {brand.name}
+          </Link>
+          <h1 className="text-heading-3 mt-2">Profile</h1>
+          <p className="mt-2 max-w-[680px]">
+            Write the summary in your own words. Add sources. Then turn each fact into a claim and accept it. The agent
+            reads accepted claims only.
+          </p>
+        </div>
         <Link
-          href={`/dashboard/brands/${brand.id}`}
-          className="text-tagline-2 text-secondary/50 dark:text-accent/50 hover:text-primary-500">
-          ← {brand.name}
+          href={`/dashboard/brands/${brand.id}/onboarding`}
+          className="btn btn-white btn-sm dark:btn-transparent">
+          <span>Fill profile with AI</span>
         </Link>
-        <h1 className="text-heading-3 mt-2">Profile</h1>
-        <p className="mt-2 max-w-[680px]">
-          Write the summary in your own words. Add sources. Then turn each fact into a claim and accept it. The agent
-          reads accepted claims only.
-        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

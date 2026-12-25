@@ -15,6 +15,7 @@ import {
 import { notify } from '@/lib/agent/notifications';
 import { checkRateLimit } from '@/lib/agent/rate-limit';
 import { savePostMetrics } from '@/lib/agent/reports';
+import { publishApprovedContent } from '@/lib/integrations/publish';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import type { Db } from '@/lib/supabase/db';
@@ -350,14 +351,16 @@ export async function decideApproval(formData: FormData): Promise<void> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: request } = await supabase
+  const { data: pendingRequests } = await supabase
     .from('approval_requests')
     .select('id, payload')
     .eq('brand_id', brandId)
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(50);
+  const request = ((pendingRequests ?? []) as { id: string; payload: { contentId?: string } | null }[]).find(
+    (row) => row.payload?.contentId === contentId,
+  );
 
   if (!request) {
     return;
@@ -377,7 +380,7 @@ export async function decideApproval(formData: FormData): Promise<void> {
     .update({ status: contentStatus })
     .eq('id', contentId)
     .eq('brand_id', brandId)
-    .select('plan_task_id')
+    .select('plan_task_id, platform, kind')
     .maybeSingle();
 
   if (decision === 'approved' && draft?.plan_task_id) {
@@ -407,16 +410,63 @@ export async function decideApproval(formData: FormData): Promise<void> {
       dedupeKey: `rejected:${contentId}`,
     });
   } else {
-    await notify(supabase, brandId, {
-      kind: 'info',
-      title: 'Draft approved',
-      body: 'Copy the text to the platform, or mark it as handed off.',
-      dedupeKey: `approved:${contentId}`,
-    });
+    // Approval is the person's decision. Publishing then runs the permission
+    // gate, the draft checks and the platform API. Without an app key or an
+    // active account, the draft stays approved for a copy and a handoff.
+    let published = false;
+    let body = 'Copy the text to the platform, or mark it as handed off.';
+    if (draft?.kind === 'post') {
+      const result = await publishApprovedContent(supabase as unknown as Db, brandId, contentId, {
+        trigger: 'user',
+        actorId: user?.id ?? null,
+      });
+      published = result.ok;
+      if (!result.ok) {
+        body =
+          result.status === 'no_account' || result.status === 'not_configured'
+            ? 'Copy the text to the platform, or connect an account and press Publish.'
+            : 'Publishing did not finish. Open the draft to see the reason or hand it off.';
+      }
+    }
+    if (!published) {
+      await notify(supabase, brandId, {
+        kind: 'info',
+        title: 'Draft approved',
+        body,
+        dedupeKey: `approved:${contentId}`,
+      });
+    }
   }
 
   revalidatePath(draftPath(brandId, contentId));
   revalidatePath(listPath(brandId));
+}
+
+export async function publishDraft(formData: FormData): Promise<void> {
+  const brandId = text(formData, 'brandId');
+  const contentId = text(formData, 'contentId');
+  if (!brandId || !contentId) {
+    return;
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: brand } = await supabase.from('brands').select('id').eq('id', brandId).maybeSingle();
+  if (!brand) {
+    return;
+  }
+
+  const result = await publishApprovedContent(supabase as unknown as Db, brandId, contentId, {
+    trigger: 'user',
+    actorId: user?.id ?? null,
+  });
+
+  revalidatePath(draftPath(brandId, contentId));
+  revalidatePath(listPath(brandId));
+  revalidatePath(`/dashboard/brands/${brandId}/calendar`);
+  redirect(`${draftPath(brandId, contentId)}?publish=${result.ok ? 'published' : result.status}`);
 }
 
 export async function markHandoff(formData: FormData): Promise<void> {

@@ -45,9 +45,9 @@ export default async function CalendarPage({ params }: { params: Promise<{ id: s
         </Link>
         <h1 className="text-heading-3 mt-2">Calendar</h1>
         <p className="mt-2 max-w-[720px]">
-          Scheduled drafts for {settings.timezone}. When a draft is due, Persona runs the checks and sends an approval
-          request on time. The X and LinkedIn publish APIs are not connected yet, so an approved draft still waits for a
-          copy and a paste.
+          Scheduled drafts for {settings.timezone}. When a draft is due, Persona runs the checks, applies the permission
+          gate, and either publishes through the connected account or asks for your approval on time. Without an app
+          key or an active account, the draft waits for a copy and a handoff.
         </p>
       </div>
 

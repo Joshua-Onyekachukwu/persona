@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 type ActivityEvent = {
   at: string;
-  group: 'Plan' | 'Approval' | 'Decision' | 'Handoff' | 'Audit';
+  group: 'Plan' | 'Approval' | 'Decision' | 'Handoff' | 'Publish' | 'Audit';
   title: string;
   detail: string;
   result: string;
@@ -34,6 +34,7 @@ const groupTone: Record<ActivityEvent['group'], string> = {
   Approval: 'badge badge-yellow',
   Decision: 'badge badge-green',
   Handoff: 'badge badge-cyan',
+  Publish: 'badge badge-green',
   Audit: 'badge badge-gray-light',
 };
 
@@ -42,6 +43,10 @@ const auditCopy: Record<string, { title: string; detail: string }> = {
   draft_approved: { title: 'Draft approved', detail: 'You approved the draft for publishing.' },
   draft_rejected: { title: 'Draft rejected', detail: 'You rejected the draft and kept it private.' },
   manual_handoff: { title: 'Draft handed off', detail: 'The approved text was copied and marked as handed off.' },
+  post_published: { title: 'Post published', detail: 'Sent through the platform API after the checks and the gate.' },
+  account_connected: { title: 'Account connected', detail: 'A platform account was connected and its tokens stored encrypted.' },
+  account_token_refreshed: { title: 'Token refreshed', detail: 'An access token was refreshed before it expired.' },
+  account_connect_failed: { title: 'Account connection failed', detail: 'The platform connection did not finish.' },
 };
 
 function timeLabel(value: string) {
@@ -93,12 +98,13 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
   const events: ActivityEvent[] = [];
 
   ((runs ?? []) as ActivityRow[]).forEach((row) => {
+    const isPublish = row.kind === 'publish';
     events.push({
       at: row.created_at,
-      group: 'Plan',
-      title: row.kind === 'plan' ? 'Plan run' : `Run: ${row.kind}`,
+      group: isPublish ? 'Publish' : 'Plan',
+      title: row.kind === 'plan' ? 'Plan run' : isPublish ? 'Post published' : `Run: ${row.kind}`,
       detail: row.summary,
-      result: 'done',
+      result: isPublish ? 'published' : 'done',
       tone: resultTone.ok,
     });
   });
@@ -128,13 +134,20 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
   ((audit ?? []) as AuditRow[]).forEach((row) => {
     const copy = auditCopy[row.action] ?? { title: row.action.replaceAll('_', ' '), detail: 'Recorded action.' };
     const isHandoff = row.action === 'manual_handoff';
+    const isPublish = row.action === 'post_published';
     events.push({
       at: row.created_at,
-      group: isHandoff ? 'Handoff' : 'Audit',
+      group: isHandoff ? 'Handoff' : isPublish ? 'Publish' : 'Audit',
       title: copy.title,
       detail: copy.detail,
-      result: row.action.includes('rejected') ? 'stopped' : isHandoff ? 'copied' : 'recorded',
-      tone: isHandoff ? groupTone.Handoff : groupTone.Audit,
+      result: row.action.includes('rejected')
+        ? 'stopped'
+        : isHandoff
+          ? 'copied'
+          : isPublish
+            ? 'published'
+            : 'recorded',
+      tone: isHandoff ? groupTone.Handoff : isPublish ? groupTone.Publish : groupTone.Audit,
     });
   });
 

@@ -2,6 +2,30 @@
 
 Newest first. One entry per decision that changes the build. Add the date, the choice and the reason.
 
+## 2026-12-25 — Onboarding link reading has one time budget
+
+All link reads in one onboarding run share a 15-second deadline: 8 seconds per request, a bounded DNS lookup, and bounded redirects and GitHub calls. The model call stops at 25 seconds and the onboarding page sets `maxDuration = 60`, so the action returns inside the Vercel function limit with the links it read. A link that runs out of time is reported as not read; it does not fail the fill. A page flagged for injection is logged, then its text and facts are dropped before the model, the claims path and the source save.
+
+Reason: the server action timed out on Vercel when a link was slow, and a flagged page could still reach the GitHub facts fallback.
+
+## 2026-12-25 — Onboarding reads public links, not login-walled sites
+
+The profile assistant fetches up to 5 public links: normal HTML pages and GitHub profiles through the public GitHub API. LinkedIn, X, Instagram, Facebook and TikTok links are saved as sources but not fetched. Private and local network addresses are refused and every redirect is checked again. Page text is scanned for prompt injection before it reaches the model.
+
+Reason: a portfolio and a GitHub profile show real work with little effort. LinkedIn and X do not allow automated page reads, so Persona does not scrape them.
+
+## 2026-12-25 — Sentry, PostHog and Resend are on hold
+
+The owner asked to defer error tracking, product analytics and email for now. Their env vars stay empty and the features stay off. The product does not claim they are active.
+
+Reason: focus on OAuth publishing and the dev worker first.
+
+## 2026-12-25 — Trigger.dev moves to project proj_frdruycwigupvgpvswaf
+
+`trigger.config.ts` points at the new project and `@trigger.dev/sdk` and `@trigger.dev/build` are pinned to `4.9.10` to match the CLI. The Development API key is in `.env.local` only.
+
+Reason: the owner created a new Trigger.dev project for Persona.
+
 ## 2026-12-16 — Hero art and section scroll flow
 
 The hero preview card is replaced by one generated abstract image (`public/images/persona/hero-art.jpg`) in a gradient frame. Every landing section uses one shared `LandingMotion` runtime with GSAP ScrollTrigger for its scroll flow: fade, blur, rise, side slide, bar growth, progress lines and a soft hero parallax. The feature examples are labelled Example profile, Example plan and Example draft.

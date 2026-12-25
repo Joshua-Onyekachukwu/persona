@@ -1,7 +1,8 @@
-import { evaluateGate, recordAutoAction } from '@/lib/agent/autonomy';
+import { evaluateGate } from '@/lib/agent/autonomy';
 import { writeAudit } from '@/lib/agent/audit';
 import { loadRecentBodies, verifyDraftSources, type DraftRef } from '@/lib/agent/draft';
 import { notify } from '@/lib/agent/notifications';
+import { platformReady, publishApprovedContent } from '@/lib/integrations/publish';
 import type { Db } from '@/lib/supabase/db';
 
 export type ScheduledContent = {
@@ -88,21 +89,23 @@ async function pendingApprovalFor(db: Db, brandId: string, contentId: string): P
 export type DueResult = {
   checked: number;
   asked: number;
+  published: number;
   stopped: number;
   paused: number;
   skipped: number;
   errors: string[];
 };
 
-// A due draft either asks for approval on time or stops with a reason. The
-// publish API is not connected yet, so an allowed action still asks; it never
-// claims a post was sent.
+// A due draft is checked, passed through the permission gate, then published
+// through a connected account, held for approval, or stopped with a reason.
+// Without an app key or an active account, the draft waits for a person and
+// is never marked published.
 export async function runDueContent(
   db: Db,
   brandId: string,
   now = new Date(),
 ): Promise<DueResult> {
-  const result: DueResult = { checked: 0, asked: 0, stopped: 0, paused: 0, skipped: 0, errors: [] };
+  const result: DueResult = { checked: 0, asked: 0, published: 0, stopped: 0, paused: 0, skipped: 0, errors: [] };
 
   const { data } = await db
     .from('content_items')
@@ -123,18 +126,35 @@ export async function runDueContent(
       continue;
     }
 
+    const platform = content.platform === 'x' ? 'x' : 'linkedin';
+
     if (content.status === 'approved') {
+      if (content.kind === 'post' && platformReady(platform)) {
+        const attempt = await publishApprovedContent(db, brandId, content.id, { trigger: 'user', now });
+        if (attempt.ok) {
+          result.published += 1;
+          continue;
+        }
+        if (
+          attempt.status === 'needs_reconnect' ||
+          attempt.status === 'failed' ||
+          attempt.status === 'rate_limited' ||
+          attempt.status === 'blocked'
+        ) {
+          await db.from('content_items').update({ scheduled_for: null }).eq('id', content.id).eq('brand_id', brandId);
+          result.stopped += 1;
+          continue;
+        }
+      }
       await notify(db, brandId, {
         kind: 'approval',
         title: 'An approved draft is due',
-        body: 'Copy the text to the platform, then mark it as handed off.',
+        body: 'Connect an account to publish, or copy the text to the platform and mark it as handed off.',
         dedupeKey: `due_ready:${content.id}`,
       });
       result.skipped += 1;
       continue;
     }
-
-    const platform = content.platform === 'x' ? 'x' : 'linkedin';
     const refs = ((content.context_refs ?? []) as DraftRef[]).filter(
       (ref) => ref && (ref.type === 'memory' || ref.type === 'claim') && typeof ref.id === 'string',
     );
@@ -208,13 +228,18 @@ export async function runDueContent(
     }
 
     if (gate.decision === 'auto') {
-      await recordAutoAction(db, brandId, {
-        action,
-        rule: gate.rule,
-        platform,
-        target: content.id,
-        detail: 'The platform publish path is not connected, so the draft waits for a person.',
-      });
+      if (content.kind === 'post' && platformReady(platform)) {
+        const attempt = await publishApprovedContent(db, brandId, content.id, { trigger: 'agent', now });
+        if (attempt.ok) {
+          result.published += 1;
+          continue;
+        }
+        if (attempt.status !== 'no_account' && attempt.status !== 'not_configured') {
+          await db.from('content_items').update({ scheduled_for: null }).eq('id', content.id).eq('brand_id', brandId);
+          result.stopped += 1;
+          continue;
+        }
+      }
       await db.from('content_items').update({ scheduled_for: null }).eq('id', content.id).eq('brand_id', brandId);
       await writeAudit({
         brand_id: brandId,
@@ -225,8 +250,8 @@ export async function runDueContent(
       });
       await notify(db, brandId, {
         kind: 'failure',
-        title: 'Automatic publishing is not connected yet',
-        body: 'The draft is ready. Copy it to the platform and mark it as handed off.',
+        title: 'Automatic publishing is not connected',
+        body: 'Connect an X or LinkedIn account and set its app keys, or copy the draft to the platform and mark it handed off.',
         dedupeKey: `no_api:${content.id}`,
       });
       result.stopped += 1;

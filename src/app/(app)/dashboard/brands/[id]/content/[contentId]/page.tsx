@@ -1,6 +1,7 @@
 import {
   decideApproval,
   markHandoff,
+  publishDraft,
   requestApproval,
   scheduleDraft,
 } from '@/app/(app)/dashboard/brands/[id]/content/actions';
@@ -30,6 +31,8 @@ type Content = {
   context_refs: DraftRef[] | null;
   draft_checks: DraftCheck[] | null;
   scheduled_for: string | null;
+  published_at: string | null;
+  external_url: string | null;
   created_at: string;
 };
 
@@ -43,13 +46,32 @@ const composerLink: Record<string, string> = {
 const statusCopy: Record<string, string> = {
   draft: 'This draft is private. Send it for approval when the words are right.',
   in_review: 'Waiting for your decision. Nothing is published yet.',
-  approved: 'Approved. Copy the text into the platform, or mark it as handed off.',
+  approved: 'Approved. Persona can publish it through a connected account, or you can copy it and mark it as handed off.',
   handoff: 'Handed off. The platform copy is in your hands, and the record is here.',
   published: 'Published through the platform API.',
 };
 
-export default async function DraftPage({ params }: { params: Promise<{ id: string; contentId: string }> }) {
+const publishCopy: Record<string, string> = {
+  published: 'Published through the platform API.',
+  not_configured: 'The app keys for this platform are not set on the server yet. Add them to the environment, then try again.',
+  no_account: 'No active account for this platform. Connect one in Accounts, then press Publish.',
+  needs_reconnect: 'The platform rejected the token. Reconnect the account, then press Publish again.',
+  rate_limited: 'The platform rate limit is reached. Try again later, or copy the text and hand it off.',
+  blocked: 'A check or the permission gate stopped this publish. Open Activity for the exact rule.',
+  not_ready: 'Only an approved draft can be published.',
+  failed: 'The platform did not accept the post. Open Activity for the reason.',
+  already_published: 'This post is already published.',
+};
+
+export default async function DraftPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string; contentId: string }>;
+  searchParams: Promise<{ publish?: string }>;
+}) {
   const { id, contentId } = await params;
+  const { publish } = (await searchParams) ?? {};
   const supabase = await createClient();
 
   const { data: brandData } = await supabase.from('brands').select('*').eq('id', id).maybeSingle();
@@ -117,6 +139,18 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
       <section className="bg-ns-green/30 dark:bg-background-7 rounded-3xl p-5">
         <p className="text-tagline-2 text-secondary dark:text-accent">{statusCopy[content.status] ?? ''}</p>
       </section>
+
+      {publish && publishCopy[publish] ? (
+        <p
+          role="status"
+          className={
+            publish === 'published'
+              ? 'bg-ns-green-light text-secondary rounded-2xl px-5 py-3 text-sm'
+              : 'bg-ns-yellow/50 text-secondary rounded-2xl px-5 py-3 text-sm'
+          }>
+          {publishCopy[publish]}
+        </p>
+      ) : null}
 
       {overLimit ? (
         <p className="bg-ns-red/40 text-secondary rounded-2xl px-5 py-3 text-sm">
@@ -240,6 +274,13 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
 
           {content.status === 'approved' ? (
             <div className="space-y-3">
+              <form action={publishDraft}>
+                <input type="hidden" name="brandId" value={brand.id} />
+                <input type="hidden" name="contentId" value={content.id} />
+                <button type="submit" className="btn btn-primary btn-md dark:hover:btn-white w-full">
+                  <span>Publish to {platformLabel} now</span>
+                </button>
+              </form>
               <CopyDraftButton text={content.body} />
               <a
                 href={composerLink[content.platform ?? 'linkedin']}
@@ -255,12 +296,34 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
                   Mark as handed off
                 </button>
               </form>
+              <Link href={`/dashboard/brands/${brand.id}/accounts`} className="text-tagline-2 text-primary-500 block">
+                Accounts and connections →
+              </Link>
+            </div>
+          ) : null}
+
+          {content.status === 'published' ? (
+            <div className="space-y-3">
+              {content.external_url ? (
+                <a
+                  href={content.external_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-white btn-md dark:btn-transparent block text-center">
+                  <span>Open the post on {platformLabel}</span>
+                </a>
+              ) : null}
+              {content.published_at ? (
+                <p className="text-tagline-3 text-secondary/50 dark:text-accent/50">
+                  Published {new Date(content.published_at).toLocaleString('en-GB')}.
+                </p>
+              ) : null}
             </div>
           ) : null}
 
           <p className="text-tagline-3 text-secondary/50 dark:text-accent/50">
-            No platform app is connected yet, so the last step is a copy and a paste. When the X and LinkedIn apps are
-            approved, the same approval sends the post through their APIs.
+            Publishing runs the draft checks and the permission gate first. Without a connected account or app keys,
+            the last step is a copy and a paste.
           </p>
         </section>
       </div>

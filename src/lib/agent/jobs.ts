@@ -3,6 +3,7 @@ import { runDueContent } from '@/lib/agent/calendar';
 import { drainQueue, enqueue, type TaskHandler } from '@/lib/agent/queue';
 import { buildDailyLine, buildMonthlyCheck, buildWeeklyReview } from '@/lib/agent/reports';
 import { runPillarWatch } from '@/lib/agent/research';
+import { refreshExpiringTokens } from '@/lib/integrations/token-refresh';
 import type { Db } from '@/lib/supabase/db';
 
 export const jobHandlers: Record<string, TaskHandler> = {
@@ -19,6 +20,8 @@ export const jobHandlers: Record<string, TaskHandler> = {
     return result.error ? { ok: false, error: result.error, steps: 1 } : { ok: true, steps: 1 };
   },
   schedule_due: async (row) => {
+    // Refresh tokens that expire within the hour before due content runs.
+    await refreshExpiringTokens(dbFor(), row.brand_id);
     const result = await runDueContent(dbFor(), row.brand_id);
     return result.errors.length > 0
       ? { ok: false, error: result.errors[0], steps: 1 }
